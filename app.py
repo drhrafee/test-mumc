@@ -39,17 +39,15 @@ from models import db, Student, Mark, Teacher, Setting, Archive, PromotionLog
 # ─────────────────────────────────────────────
 # App Setup
 # ─────────────────────────────────────────────
-app = Flask(__name__, static_folder='static')
+app = Flask(__name__, static_folder='static', template_folder='.')
 
 # Database Configuration
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
-    'DATABASE_URL',
-    'postgresql://user:password@localhost:5432/hsc_academy'
-)
+db_url = os.getenv('DATABASE_URL', 'sqlite:///local.db')
+if db_url.startswith('postgres://'):
+    db_url = db_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = db_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
-    'pool_size': 10,
-    'max_overflow': 20,
     'pool_recycle': 3600,
     'pool_pre_ping': True,
 }
@@ -60,6 +58,13 @@ CORS(app, supports_credentials=True)
 
 # Initialize database
 db.init_app(app)
+
+@app.route('/api/init-db')
+def cloud_init_db():
+    if request.args.get('secret') != os.environ.get('INIT_SECRET', 'super-secret-1234'):
+        abort(403)
+    db.create_all()
+    return jsonify(ok=True, message="Database tables created successfully!")
 
 # ─────────────────────────────────────────────
 # Credentials — read from .env; never hard-coded
@@ -1502,4 +1507,5 @@ if __name__ == '__main__':
         print("  API Health:      http://localhost:5000/api/health")
         print("=" * 60)
 
+if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
