@@ -1,0 +1,5283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moinuddin Adarsha Mohila College — Academic Management System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* ═══════════════ DESIGN TOKENS ═══════════════ */
+    :root {
+      --navy: #0d2b45;
+      --navy2: #174070;
+      --navy3: #1f5490;
+      --gold: #a97c28;
+      --gold2: #c9973a;
+      --gold3: #e8b84b;
+      --slate: #f1f4f8;
+      --slate2: #e8ecf2;
+      --white: #fff;
+      --txt: #0f172a;
+      --txt2: #334155;
+      --muted: #64748b;
+      --border: #dde3ed;
+      --border2: #c8d2e0;
+      --red: #b91c1c;
+      --green: #166534;
+      --amber: #92400e;
+      --purple: #6d28d9;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, .06);
+      --shadow-sm: 0 1px 4px rgba(13, 43, 69, .08), 0 1px 3px rgba(13, 43, 69, .05);
+      --shadow: 0 4px 16px rgba(13, 43, 69, .09);
+      --shadow-lg: 0 8px 32px rgba(13, 43, 69, .14);
+      --r: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--slate);
+      color: var(--txt);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ═══ EDIT MODAL ═══ */
+    #edit-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(0, 0, 0, .6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .edit-modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+      overflow: auto;
+      max-height: 90vh;
+    }
+
+    .edit-modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #f8faff 0%, #fff 100%);
+    }
+
+    .edit-modal-header h3 {
+      font-family: 'Merriweather', serif;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .edit-modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background .15s;
+    }
+
+    .edit-modal-close:hover {
+      background: var(--slate2);
+    }
+
+    .edit-modal-body {
+      padding: 20px;
+    }
+
+    .edit-modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      background: var(--slate);
+    }
+
+    /* ═══ RESULT MODAL ═══ */
+    #result-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, .6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .result-modal-card {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 1000px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+      overflow: auto;
+      max-height: 90vh;
+    }
+
+    .result-modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #f8faff 0%, #fff 100%);
+    }
+
+    .result-modal-header h3 {
+      font-family: 'Merriweather', serif;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .result-modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 0;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background .15s;
+    }
+
+    .result-modal-close:hover {
+      background: var(--slate2);
+    }
+
+    .result-modal-body {
+      padding: 20px;
+      max-height: calc(90vh - 100px);
+      overflow-y: auto;
+    }
+
+    .result-modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: var(--slate);
+    }
+
+    @media print {
+      #result-modal {
+        display: none !important;
+      }
+
+      .result-modal-header,
+      .result-modal-footer {
+        display: none !important;
+      }
+    }
+
+    @media(max-width:768px) {
+      .top-nav-bar {
+        padding: 0 16px;
+      }
+
+      .top-nav-logo-text h1 {
+        font-size: .75rem;
+      }
+
+      .top-nav-logo-text p {
+        font-size: .52rem;
+      }
+
+      .top-nav-name {
+        font-size: .72rem;
+      }
+
+      .top-nav-role {
+        font-size: .6rem;
+      }
+    }
+
+    @media(max-width:480px) {
+      .top-nav-bar {
+        flex-direction: column;
+        height: auto;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .top-nav-logo {
+        gap: 8px;
+      }
+
+      .top-nav-logo-img {
+        width: 40px;
+        height: 40px;
+      }
+
+      .top-nav-logo-text h1 {
+        font-size: .68rem;
+      }
+
+      .top-nav-logo-text p {
+        font-size: .48rem;
+      }
+
+      .top-nav-admin {
+        gap: 12px;
+      }
+
+      .top-nav-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: .85rem;
+      }
+
+      .top-nav-name {
+        font-size: .65rem;
+      }
+
+      .logout-btn {
+        padding: 6px 12px;
+        font-size: .7rem;
+      }
+    }
+
+    /* ═══════════════ LAYOUT ═══════════════ */
+    .top-nav-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      z-index: 201;
+      background: linear-gradient(180deg, #0d2b45 0%, #0a2138 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+    }
+
+    .top-nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-logo-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--gold2);
+      box-shadow: 0 0 0 3px rgba(169, 124, 40, .2);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .top-nav-logo-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .top-nav-logo-text h1 {
+      font-family: 'Merriweather', serif;
+      font-size: .85rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      letter-spacing: .1px;
+    }
+
+    .top-nav-logo-text p {
+      font-size: .58rem;
+      color: rgba(255, 255, 255, .5);
+      margin-top: 2px;
+    }
+
+    .top-nav-admin {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .top-nav-admin-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-nav-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gold2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .top-nav-name {
+      font-size: .78rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .top-nav-role {
+      font-size: .65rem;
+      color: rgba(255, 255, 255, .7);
+    }
+
+    .site-header {
+      background: linear-gradient(180deg, #0d2b45 0%, #0a2138 100%);
+      position: fixed;
+      left: 0;
+      top: 70px;
+      width: 220px;
+      height: calc(100vh - 70px);
+      z-index: 200;
+      border-right: 1px solid rgba(255, 255, 255, .06);
+      box-shadow: 4px 0 16px rgba(0, 0, 0, .3);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      transition: transform .3s ease;
+      transform: translateX(0);
+    }
+
+    .site-header.active {
+      transform: translateX(0);
+    }
+
+    .hdr-top {
+      display: none;
+    }
+
+    .hdr-text {
+      flex: 1;
+      text-align: center;
+    }
+
+    .hdr-text h1 {
+      font-family: 'Merriweather', serif;
+      font-size: .92rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      letter-spacing: .1px;
+    }
+
+    .hdr-text p {
+      font-size: .6rem;
+      color: rgba(255, 255, 255, .5);
+      margin-top: 4px;
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .hdr-admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(13, 43, 69, .08);
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      flex-direction: row;
+      text-align: left;
+    }
+
+    .hdr-admin-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--gold2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .hdr-admin-info {
+      line-height: 1.3;
+    }
+
+    .hdr-admin-name {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .hdr-admin-role {
+      font-size: .65rem;
+      color: var(--muted);
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      border-radius: var(--r);
+      border: 1px solid rgba(255, 255, 255, .3);
+      background: transparent;
+      color: #fff;
+      font-size: .78rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, .6);
+    }
+
+    \n
+
+    /* TOP RIGHT ADMIN HEADER */
+    .top-right-header {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #fff;
+      border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .trh-admin {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trh-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gold2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .95rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .trh-info {
+      line-height: 1.4;
+    }
+
+    .trh-name {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .trh-role {
+      font-size: .68rem;
+      color: var(--muted);
+    }
+
+    .trh-logout {
+      padding: 7px 14px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      font-size: .75rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all .15s;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .trh-logout:hover {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    @media(max-width:768px) {
+      .top-nav-bar {
+        padding: 0 16px;
+      }
+
+      .top-nav-logo-text h1 {
+        font-size: .75rem;
+      }
+
+      .top-nav-logo-text p {
+        font-size: .52rem;
+      }
+
+      .top-nav-name {
+        font-size: .72rem;
+      }
+
+      .top-nav-role {
+        font-size: .6rem;
+      }
+    }
+
+    @media(max-width:480px) {
+      .top-nav-bar {
+        flex-direction: column;
+        height: auto;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .top-nav-logo {
+        gap: 8px;
+      }
+
+      .top-nav-logo-img {
+        width: 40px;
+        height: 40px;
+      }
+
+      .top-nav-logo-text h1 {
+        font-size: .68rem;
+      }
+
+      .top-nav-logo-text p {
+        font-size: .48rem;
+      }
+
+      .top-nav-admin {
+        gap: 12px;
+      }
+
+      .top-nav-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: .85rem;
+      }
+
+      .top-nav-name {
+        font-size: .65rem;
+      }
+
+      .logout-btn {
+        padding: 6px 12px;
+        font-size: .7rem;
+      }
+    }
+
+    /* NAV BAR */
+    .nav-strip {
+      display: flex;
+      flex-direction: column;
+      overflow-x: auto;
+      padding: 16px 0;
+      background: rgba(0, 0, 0, .2);
+      flex: 1;
+    }
+
+    .nav-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nt {
+      padding: 12px 16px;
+      height: auto;
+      cursor: pointer;
+      font-size: .79rem;
+      font-weight: 500;
+      letter-spacing: .2px;
+      border-left: 3px solid transparent;
+      color: rgba(255, 255, 255, .55);
+      transition: color .15s, border-color .15s, background .15s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+    }
+
+    .nt:hover {
+      color: rgba(255, 255, 255, .88);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .nt.active {
+      color: var(--gold3);
+      border-left-color: var(--gold2);
+      background: rgba(255, 255, 255, .08);
+    }
+
+    /* ═══════════════ LAYOUT ═══════════════ */
+    .main {
+      margin-left: 220px;
+      margin-top: 70px;
+      padding: 28px 24px;
+      flex: 1;
+      transition: margin-left .3s ease;
+    }
+
+    .sidebar-open .main {
+      margin-left: 220px;
+    }
+
+    .tc {
+      display: none;
+      animation: fi .18s ease;
+    }
+
+    .tc.active {
+      display: block;
+    }
+
+    @keyframes fi {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes countPulse {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .5;
+      }
+    }
+
+    /* LOADING ANIMATION */
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      gap: 16px;
+    }
+
+    .loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--slate2);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      font-size: .9rem;
+      color: var(--txt2);
+      font-weight: 500;
+      letter-spacing: .5px;
+    }
+
+    /* PAGE HEADER */
+    .pg-hd {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pg-hd h2 {
+      font-family: 'Merriweather', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .pg-hd p {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* ═══════════════ CARDS ═══════════════ */
+    .card {
+      background: var(--white);
+      border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-head h3 {
+      font-family: 'Merriweather', serif;
+      font-size: .92rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .card-head .meta {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .card-body.np {
+      padding: 0;
+    }
+
+    /* ═══════════════ DASHBOARD ═══════════════ */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .s-tile {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+      border-top: 3px solid var(--navy);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .s-tile.gold {
+      border-top-color: var(--gold2);
+    }
+
+    .s-tile.green {
+      border-top-color: var(--green);
+    }
+
+    .s-tile.amber {
+      border-top-color: var(--amber);
+    }
+
+    .s-tile.red {
+      border-top-color: var(--red);
+    }
+
+    .s-tile.purple {
+      border-top-color: var(--purple);
+    }
+
+    .s-val {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+      display: inline-block;
+      animation: countPulse 1.2s ease-out;
+    }
+
+    .s-lbl {
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.3;
+    }
+
+
+    .group-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .g-tab {
+      flex: 1;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: .78rem;
+      font-weight: 600;
+      text-align: center;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      transition: all .15s;
+      background: #fafcff;
+      border-right: 1px solid var(--border);
+    }
+
+    .g-tab:last-child {
+      border-right: none;
+    }
+
+    .g-tab.active.sci {
+      color: #1e40af;
+      border-bottom-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .g-tab.active.hum {
+      color: #78350f;
+      border-bottom-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .g-tab.active.bus {
+      color: #14532d;
+      border-bottom-color: #22c55e;
+      background: #f0fdf4;
+    }
+
+    .g-tab:not(.active):hover {
+      background: var(--slate);
+    }
+
+    .group-pane {
+      display: none;
+      padding: 0;
+    }
+
+    .group-pane.active {
+      display: block;
+    }
+
+    .grp-tbl-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grp-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .78rem;
+    }
+
+    .grp-tbl thead tr {
+      background: var(--slate2);
+    }
+
+    .grp-tbl th {
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt2);
+      font-size: .72rem;
+      letter-spacing: .2px;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grp-tbl td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--txt2);
+    }
+
+    .grp-tbl tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .grp-tbl tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .grp-empty {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: .8rem;
+      background: #fafcff;
+    }
+
+    /* ═══════════════ FORMS ═══════════════ */
+    .fg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .fg label {
+      font-size: .74rem;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: .15px;
+    }
+
+    .fg input,
+    .fg select,
+    .fg textarea {
+      padding: 8px 11px;
+      border: 1.5px solid var(--border2);
+      border-radius: var(--r);
+      font-size: .83rem;
+      font-family: inherit;
+      background: #fafcff;
+      color: var(--txt);
+      transition: border .15s, box-shadow .15s;
+    }
+
+    .fg input:focus,
+    .fg select:focus,
+    .fg textarea:focus {
+      outline: none;
+      border-color: var(--navy3);
+      box-shadow: 0 0 0 3px rgba(31, 84, 144, .1);
+    }
+
+    .photo-well {
+      width: 110px;
+      height: 138px;
+      border: 2px dashed var(--border2);
+      border-radius: var(--r);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #fafcff;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .18s, background .18s;
+      flex-shrink: 0;
+    }
+
+    .photo-well:hover {
+      border-color: var(--navy);
+      background: var(--slate);
+    }
+
+    .photo-well img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+    }
+
+    .pw-hint {
+      font-size: .67rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 8px;
+      z-index: 1;
+      line-height: 1.6;
+    }
+
+    .pw-hint strong {
+      display: block;
+      font-size: .85rem;
+      color: var(--navy2);
+      margin-bottom: 3px;
+    }
+
+    .photo-well input[type=file] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .photo-meta {
+      font-size: .65rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    /* ═══════════════ BUTTONS ═══════════════ */
+    .btn {
+      padding: 8px 18px;
+      border-radius: var(--r);
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .8rem;
+      font-weight: 600;
+      transition: all .14s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: .1px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy2);
+      box-shadow: 0 3px 10px rgba(13, 43, 69, .3);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold2);
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #991b1b;
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .btn-purple:hover {
+      background: #5b21b6;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+    }
+
+    .btn-outline:hover {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: .74rem;
+    }
+
+    .btn-xs {
+      padding: 3px 9px;
+      font-size: .7rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* ═══════════════ ALERTS ═══════════════ */
+    .alert {
+      padding: 10px 14px;
+      border-radius: var(--r);
+      font-size: .79rem;
+      margin-bottom: 12px;
+      border: 1px solid;
+    }
+
+    .alert-ok {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .alert-err {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .alert-info {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    /* ═══════════════ GENERAL TABLE ═══════════════ */
+    .tbl-wrap {
+      overflow-x: auto;
+    }
+
+    .data-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .79rem;
+    }
+
+    .data-tbl thead tr {
+      background: var(--navy);
+    }
+
+    .data-tbl th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #fff;
+      font-size: .73rem;
+      letter-spacing: .2px;
+      white-space: nowrap;
+    }
+
+    .data-tbl td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--txt2);
+    }
+
+    .data-tbl tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-tbl tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 100px;
+      font-size: .69rem;
+      font-weight: 600;
+    }
+
+    .pill-sc {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .pill-hm {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .pill-bs {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* ═══════════════ MARKS SECTION ═══════════════ */
+    .marks-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .marks-panel-hd {
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: .82rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: .2px;
+    }
+
+    .mph-sci {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .mph-hum {
+      background: #fffbeb;
+      color: #78350f;
+      border-left: 4px solid #f59e0b;
+    }
+
+    .mph-bus {
+      background: #f0fdf4;
+      color: #14532d;
+      border-left: 4px solid #22c55e;
+    }
+
+    .marks-panel-body {
+      padding: 12px 14px;
+    }
+
+    .sub-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(4, 88px) 66px;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: var(--r);
+      background: #fafcff;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .sub-entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-nm {
+      font-size: .79rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .sub-cd {
+      font-size: .68rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .sub-hdr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(4, 88px) 66px;
+      gap: 7px;
+      padding: 5px 12px;
+      font-size: .68rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .2px;
+      text-transform: uppercase;
+    }
+
+    .m-inp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .m-inp-lbl {
+      font-size: .6rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: none;
+    }
+
+    .m-inp {
+      padding: 5px 7px;
+      border: 1.5px solid var(--border2);
+      border-radius: 5px;
+      font-size: .8rem;
+      font-family: inherit;
+      text-align: center;
+      background: #fff;
+      width: 100%;
+    }
+
+    .m-inp:focus {
+      outline: none;
+      border-color: var(--navy3);
+      box-shadow: 0 0 0 2px rgba(31, 84, 144, .12);
+    }
+
+    .m-inp[readonly] {
+      background: #f1f5f9;
+      color: var(--txt2);
+    }
+
+    .g-chip {
+      text-align: center;
+      font-weight: 700;
+      font-size: .76rem;
+      padding: 4px;
+      border-radius: 5px;
+      letter-spacing: .3px;
+    }
+
+    .g-AP {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .g-A {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .g-AM {
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+
+    .g-B {
+      background: #fef9c3;
+      color: #713f12;
+    }
+
+    .g-C {
+      background: #fed7aa;
+      color: #7c2d12;
+    }
+
+    .g-D {
+      background: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .g-F {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    .gp {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: .7rem;
+    }
+
+    .gp-AP {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .gp-A {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .gp-AM {
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+
+    .gp-B {
+      background: #fef9c3;
+      color: #713f12;
+    }
+
+    .gp-C {
+      background: #fed7aa;
+      color: #7c2d12;
+    }
+
+    .gp-D {
+      background: #fecaca;
+      color: #7f1d1d;
+    }
+
+    .gp-F {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Search */
+    .search-row {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-row input {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 11px;
+      border: 1.5px solid var(--border2);
+      border-radius: var(--r);
+      font-family: inherit;
+      font-size: .82rem;
+    }
+
+    .search-row input:focus {
+      outline: none;
+      border-color: var(--navy3);
+    }
+
+    .search-row select {
+      padding: 8px 11px;
+      border: 1.5px solid var(--border2);
+      border-radius: var(--r);
+      font-family: inherit;
+      background: #fafcff;
+      font-size: .82rem;
+      color: var(--txt);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .es-rule {
+      width: 36px;
+      height: 2px;
+      background: var(--border2);
+      margin: 0 auto 12px;
+    }
+
+    .empty-state p {
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════ PRINT ═══════════════ */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #fff !important;
+      }
+
+      .top-nav-bar,
+      .site-header,
+      .rc-sel-card,
+      .ac-sel,
+      .btn-row,
+      .pg-hd {
+        display: none !important;
+      }
+
+      .main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      #tc-result,
+      #tc-admit {
+        display: block !important;
+      }
+
+      .rc-page,
+      .ac-page {
+        box-shadow: none !important;
+      }
+    }
+
+    /* ═══ RESULT CARD ═══ */
+    .rc-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      margin: 0 auto;
+      padding: 8mm 10mm;
+      box-shadow: var(--shadow-lg);
+      font-family: 'Times New Roman', 'Merriweather', serif;
+      font-size: 11pt;
+    }
+
+    .rc-college-hdr {
+      display: grid;
+      grid-template-columns: 115px 1fr 125px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 8px;
+      border-bottom: 2.5px solid #000;
+    }
+
+    .rc-col-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .rc-stu-photo {
+      width: 90px;
+      height: 112px;
+      object-fit: cover;
+      border: 2px solid #444;
+      display: block;
+    }
+
+    .rc-stu-photo-ph {
+      width: 90px;
+      height: 112px;
+      border: 2px solid #ccc;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      color: #888;
+      text-align: center;
+    }
+
+    .rc-stu-photo-lbl {
+      font-size: 7pt;
+      color: #666;
+      text-align: center;
+      margin-top: 1px;
+    }
+
+    .rc-col-mid {
+      text-align: center;
+    }
+
+    .rc-col-mid h1 {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #000;
+      letter-spacing: .4px;
+      margin-bottom: 3px;
+      line-height: 1.2;
+    }
+
+    .rc-col-mid .rc-college-logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: contain;
+      border: 1.5px solid #ccc;
+      display: block;
+      margin: 4px auto;
+    }
+
+    .rc-col-mid p {
+      font-size: 9pt;
+      color: #333;
+      margin-bottom: 1px;
+    }
+
+    .rc-col-mid .transcript-lbl {
+      font-size: 12pt;
+      font-weight: 700;
+      margin-top: 5px;
+      display: block;
+    }
+
+    .rc-col-right {
+      text-align: right;
+    }
+
+    .rc-col-right table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+
+    .rc-col-right th,
+    .rc-col-right td {
+      border: 1px solid #999;
+      padding: 2px 5px;
+      text-align: center;
+    }
+
+    .rc-col-right th {
+      background: #e8e8e8;
+      font-weight: 700;
+    }
+
+    .rc-stu-block {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 16px;
+      font-size: 9.5pt;
+      border: 1px solid #bbb;
+      padding: 6px 10px;
+      margin-bottom: 5px;
+      background: #fdfdfd;
+    }
+
+    .rc-stu-row {
+      display: flex;
+      gap: 4px;
+      padding: 1px 0;
+    }
+
+    .rc-stu-lbl {
+      font-weight: 700;
+      min-width: 100px;
+      flex-shrink: 0;
+    }
+
+    .rc-exam-hdr {
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 700;
+      background: #000;
+      color: #fff;
+      padding: 4px;
+      margin-bottom: 0;
+      letter-spacing: .3px;
+    }
+
+    .rc-marks-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.5pt;
+      margin-bottom: 5px;
+    }
+
+    .rc-marks-tbl th {
+      background: #333;
+      color: #fff;
+      padding: 4px 5px;
+      text-align: center;
+      border: 1px solid #555;
+      font-weight: 600;
+      font-size: 8pt;
+    }
+
+    .rc-marks-tbl th.lft {
+      text-align: left;
+      padding-left: 6px;
+    }
+
+    .rc-marks-tbl td {
+      padding: 3px 5px;
+      border: 1px solid #bbb;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .rc-marks-tbl tbody tr:nth-child(even) {
+      background: #f7f7f7;
+    }
+
+    .sn {
+      text-align: left !important;
+      padding-left: 6px !important;
+      font-weight: 500;
+    }
+
+    .rc-marks-tbl tfoot td {
+      background: #333;
+      color: #fff;
+      font-weight: 700;
+      border: 1px solid #555;
+      padding: 4px 5px;
+    }
+
+    .rc-bottom {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .rc-summary-box {
+      border: 1px solid #bbb;
+      font-size: 8.5pt;
+    }
+
+    .rc-summary-box table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .rc-summary-box td {
+      padding: 3px 8px;
+      border-bottom: 1px solid #e0e0e0;
+      vertical-align: top;
+    }
+
+    .rc-summary-box td:first-child {
+      font-weight: 600;
+      width: 90px;
+    }
+
+    .rc-summary-box tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rc-qr-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .rc-sign-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #ccc;
+    }
+
+    .rc-sign-box {
+      text-align: center;
+    }
+
+    .rc-sign-line {
+      height: 40px;
+      border-bottom: 1px solid #555;
+      margin-bottom: 4px;
+    }
+
+    .rc-sign-lbl {
+      font-size: 8pt;
+      color: #555;
+    }
+
+    .rc-gen-note {
+      font-size: 7pt;
+      color: #888;
+      text-align: center;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #ccc;
+    }
+
+    /* Result search match list */
+    .rs-match-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background .12s;
+    }
+
+    .rs-match-item:hover {
+      background: #f0f4f8;
+    }
+
+    .rs-match-name {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: .85rem;
+    }
+
+    .rs-match-meta {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .res-subtab-bar {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      margin-bottom: 20px;
+      background: var(--white);
+    }
+
+    .res-stab {
+      flex: 1;
+      padding: 11px 18px;
+      cursor: pointer;
+      font-size: .8rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--muted);
+      transition: all .15s;
+      border-right: 1px solid var(--border);
+    }
+
+    .res-stab:last-child {
+      border-right: none;
+    }
+
+    .res-stab.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .res-stab:not(.active):hover {
+      background: var(--slate);
+    }
+
+    /* Bulk result */
+    .bulk-group-section {
+      margin-bottom: 24px;
+    }
+
+    .bulk-group-hd {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: .88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: var(--r-md) var(--r-md) 0 0;
+    }
+
+    .bulk-tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--r-md) var(--r-md);
+    }
+
+    .bulk-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .75rem;
+    }
+
+    .bulk-tbl thead tr:first-child th {
+      background: #1e3a5f;
+      color: #fff;
+      padding: 7px 6px;
+      text-align: center;
+      border: 1px solid #2d5080;
+      font-size: .73rem;
+    }
+
+    .bulk-tbl thead tr:nth-child(2) th {
+      background: #2a4a70;
+      color: #e2e8f0;
+      padding: 5px 4px;
+      text-align: center;
+      border: 1px solid #3a5a80;
+      font-size: .68rem;
+    }
+
+    .bulk-tbl td {
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: .74rem;
+    }
+
+    .bulk-tbl tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .bulk-pass {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .bulk-fail {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    /* ═══ ADMIT CARD ═══ */
+    .ac-page {
+      width: 210mm;
+      background: #fff;
+      margin: 0 auto 20px;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid #ccc;
+      font-family: 'Times New Roman', 'Merriweather', serif;
+      font-size: 10pt;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ac-wm {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-35deg);
+      font-size: 80pt;
+      font-weight: 900;
+      color: rgba(13, 43, 69, .04);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+      letter-spacing: 5px;
+    }
+
+    .ac-top-bar {
+      height: 6px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--gold2) 50%, var(--navy3) 100%);
+    }
+
+    .ac-hdr {
+      display: grid;
+      grid-template-columns: 60px 1fr 70px;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-bottom: 2px solid #000;
+    }
+
+    .ac-hdr-logo {
+      width: 60px;
+      height: 60px;
+      border: 1px solid #ccc;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+    }
+
+    .ac-hdr-mid {
+      text-align: center;
+    }
+
+    .ac-hdr-mid h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #000;
+      line-height: 1.2;
+      margin-bottom: 2px;
+    }
+
+    .ac-hdr-mid h2 {
+      font-size: .72rem;
+      font-weight: 600;
+      color: #333;
+      letter-spacing: .3px;
+      margin-bottom: 2px;
+    }
+
+    .ac-hdr-mid p {
+      font-size: .65rem;
+      color: #555;
+    }
+
+    .ac-hdr-qr {
+      text-align: center;
+    }
+
+    .ac-hdr-qr span {
+      display: block;
+      font-size: .55rem;
+      color: #666;
+      margin-top: 2px;
+    }
+
+    .ac-admit-title {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 6px;
+      padding: 7px;
+      background: #000;
+      color: #fff;
+      margin: 0;
+    }
+
+    .ac-exam-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 20px;
+      background: #f0f4f8;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .ac-ei {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      font-size: .78rem;
+    }
+
+    .ac-el {
+      font-weight: 700;
+      color: #333;
+      white-space: nowrap;
+    }
+
+    .ac-ev {
+      color: #000;
+      font-weight: 600;
+    }
+
+    .ac-body {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 16px;
+      padding: 14px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ac-det-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 12px;
+      margin-bottom: 12px;
+    }
+
+    .ac-di {
+      display: flex;
+      gap: 5px;
+      font-size: .78rem;
+      padding: 2px 0;
+    }
+
+    .ac-dl {
+      font-weight: 700;
+      min-width: 100px;
+      color: #333;
+      flex-shrink: 0;
+    }
+
+    .ac-dv {
+      color: #000;
+    }
+
+    .ac-sub-lbl {
+      font-weight: 700;
+      font-size: .78rem;
+      margin-bottom: 5px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 3px;
+    }
+
+    .ac-sub-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .72rem;
+    }
+
+    .ac-sub-tbl th {
+      background: #333;
+      color: #fff;
+      padding: 3px 6px;
+      text-align: center;
+      border: 1px solid #555;
+    }
+
+    .ac-sub-tbl td {
+      padding: 2px 6px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    .ac-photo-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ac-photo {
+      width: 100px;
+      height: 125px;
+      object-fit: cover;
+      border: 2px solid #555;
+      display: block;
+    }
+
+    .ac-photo-ph {
+      width: 100px;
+      height: 125px;
+      border: 2px dashed #aaa;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .65rem;
+      color: #888;
+      text-align: center;
+    }
+
+    .ac-photo-lbl {
+      font-size: .6rem;
+      color: #555;
+      text-align: center;
+    }
+
+
+    .ac-notice {
+      font-size: .7rem;
+      color: #222;
+      padding: 7px 20px;
+      background: #fff8e8;
+      border-top: 1px solid #e0c870;
+      border-bottom: 1px solid #e0c870;
+      line-height: 1.7;
+    }
+
+    .ac-notice-ttl {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+      color: #7c5c00;
+    }
+
+    .ac-signs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      padding: 10px 20px 14px;
+      border-top: 1px dashed #ccc;
+      margin-top: 10px;
+    }
+
+    .ac-sign-box {
+      text-align: center;
+    }
+
+    .ac-sign-line {
+      height: 40px;
+      border-bottom: 1px solid #555;
+      margin-bottom: 4px;
+    }
+
+    .ac-sign-nm {
+      font-size: .65rem;
+      color: #444;
+      line-height: 1.6;
+    }
+
+    .ac-foot {
+      text-align: center;
+      font-size: .62rem;
+      color: #666;
+      padding: 5px;
+      border-top: 1px solid #ddd;
+    }
+
+    .ac-btm-bar {
+      height: 5px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--gold2) 50%, var(--navy3) 100%);
+    }
+
+
+    .f-divider {
+      margin: 0 8px;
+      opacity: .3;
+    }
+
+    /* ═══ LOGO UPLOAD ═══ */
+    .hdr-badge {
+      background: var(--gold);
+      color: #fff;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .4px;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, .15);
+    }
+
+    /* ═══ LARGE DESKTOP ═══ */
+    @media(min-width:1280px) {
+      .main {
+        padding: 32px 40px;
+      }
+
+      .fg-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+
+    /* ═══ TABLET ═══ */
+    @media(max-width:1024px) {
+      .main {
+        padding: 20px 16px;
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .sub-entry {
+        grid-template-columns: minmax(0, 1fr) repeat(4, 76px) 60px;
+      }
+
+      .sub-hdr {
+        grid-template-columns: minmax(0, 1fr) repeat(4, 76px) 60px;
+      }
+
+      .rc-college-hdr {
+        grid-template-columns: 85px 1fr 100px;
+      }
+    }
+
+    /* ═══ MOBILE ═══ */
+    @media(max-width:768px) {
+      .logout-btn {
+        padding: 4px 9px;
+        font-size: .62rem;
+      }
+
+      .nt {
+        padding: 12px 16px;
+        font-size: .76rem;
+      }
+
+      .main {
+        padding: 14px 10px;
+      }
+
+      .pg-hd {
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+      }
+
+      .pg-hd h2 {
+        font-size: 1rem;
+      }
+
+      .card-head {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .card-body {
+        padding: 14px;
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .s-val {
+        font-size: 1.5rem;
+      }
+
+      .s-tile {
+        padding: 14px 12px;
+      }
+
+      .cls-section-hd {
+        padding: 10px 14px;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .cls-roman {
+        display: none;
+      }
+
+      .g-tab {
+        padding: 8px 10px;
+        font-size: .72rem;
+      }
+
+      .fg-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sub-entry {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+        gap: 5px;
+        padding: 10px 10px 8px;
+        align-items: end;
+      }
+
+      .sub-entry>div:first-child {
+        grid-column: 1/-1;
+        margin-bottom: 2px;
+      }
+
+      .m-inp-lbl {
+        display: block;
+      }
+
+      .g-chip {
+        font-size: .72rem;
+        padding: 6px 3px;
+      }
+
+      .sub-hdr {
+        display: none;
+      }
+
+      .marks-panel-body {
+        padding: 10px 8px;
+      }
+
+      .btn {
+        padding: 9px 14px;
+        font-size: .78rem;
+      }
+
+      .btn-row {
+        gap: 6px;
+      }
+
+      .btn-xs {
+        padding: 6px 10px;
+        font-size: .72rem;
+      }
+
+      .data-tbl th:nth-child(1),
+      .data-tbl td:nth-child(1),
+      .data-tbl th:nth-child(5),
+      .data-tbl td:nth-child(5),
+      .data-tbl th:nth-child(8),
+      .data-tbl td:nth-child(8) {
+        display: none;
+      }
+
+      .grp-tbl th:nth-child(5),
+      .grp-tbl td:nth-child(5),
+      .grp-tbl th:nth-child(7),
+      .grp-tbl td:nth-child(7) {
+        display: none;
+      }
+
+      .res-subtab-bar {
+        flex-direction: column;
+      }
+
+      .res-stab {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 11px 16px;
+      }
+
+      .res-stab:last-child {
+        border-bottom: none;
+      }
+
+      .rs-match-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .rc-page {
+        width: 100%;
+        padding: 4mm 3mm;
+        font-size: 9pt;
+      }
+
+      .rc-college-hdr {
+        grid-template-columns: 70px 1fr 80px;
+        gap: 4px;
+      }
+
+      .rc-col-mid h1 {
+        font-size: 10pt;
+      }
+
+      .rc-college-logo {
+        width: 56px !important;
+        height: 56px !important;
+      }
+
+      .rc-marks-tbl {
+        font-size: 7pt;
+      }
+
+      .rc-marks-tbl th {
+        padding: 3px 3px;
+        font-size: 6.5pt;
+      }
+
+      .rc-marks-tbl td {
+        padding: 2px 3px;
+      }
+
+      .rc-stu-block {
+        grid-template-columns: 1fr;
+      }
+
+      .rc-sign-row {
+        grid-template-columns: 1fr;
+      }
+
+      .rc-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .ac-page {
+        width: 100%;
+      }
+
+      .ac-hdr {
+        grid-template-columns: 48px 1fr 50px;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .ac-hdr-mid h1 {
+        font-size: .85rem;
+      }
+
+      .ac-body {
+        grid-template-columns: 1fr;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .ac-photo-col {
+        flex-direction: row;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .ac-det-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ac-signs {
+        grid-template-columns: 1fr;
+        margin: 0 12px;
+      }
+
+      .ac-exam-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 8px 12px;
+      }
+
+      .ac-notice {
+        padding: 7px 12px;
+      }
+
+      .bulk-tbl {
+        font-size: .65rem;
+      }
+
+      .bulk-tbl thead tr:first-child th {
+        font-size: .6rem;
+        padding: 5px 4px;
+      }
+
+      .bulk-tbl td {
+        padding: 4px 4px;
+      }
+    }
+
+    @media(max-width:480px) {
+      .hdr-text h1 {
+        font-size: .7rem;
+      }
+
+      .hdr-admin-badge {
+        display: none;
+      }
+
+      .logout-btn {
+        padding: 5px 10px;
+        font-size: .65rem;
+        border-radius: 6px;
+      }
+
+      .nt {
+        padding: 0 8px;
+        font-size: .68rem;
+      }
+
+      .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .s-val {
+        font-size: 1.3rem;
+      }
+
+      .btn-row {
+        flex-direction: column;
+      }
+
+      .btn-row .btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .fg-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .login-badge {
+        font-size: .6rem;
+        padding: 3px 10px;
+      }
+    }
+
+    /* ═══ MOBILE BOTTOM NAV ═══ */
+    .mob-nav {
+      display: none !important;
+    }
+
+    .mob-nav-inner {
+      display: flex;
+      justify-content: space-around;
+      padding: 0;
+    }
+
+    .mob-nt {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: .65rem;
+      cursor: pointer;
+      color: var(--muted);
+      border-top: 3px solid transparent;
+      transition: all .15s;
+    }
+
+    .mob-nt.active {
+      color: var(--navy);
+      border-top-color: var(--gold2);
+    }
+
+    .mn-icon {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #fff !important;
+      }
+
+      .top-nav-bar,
+      .site-header,
+      .rc-sel-card,
+      .ac-sel,
+      .btn-row,
+      .pg-hd,
+      #login-overlay,
+      .res-subtab-bar {
+        display: none !important;
+      }
+
+      .main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      #tc-result,
+      #tc-admit {
+        display: block !important;
+      }
+
+      .rc-page {
+        width: 210mm !important;
+        padding: 8mm 10mm !important;
+        font-size: 11pt !important;
+        box-shadow: none !important;
+      }
+
+      .ac-page {
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      .rc-marks-tbl {
+        font-size: 8.5pt !important;
+      }
+
+      .rc-marks-tbl th {
+        font-size: 8pt !important;
+      }
+
+      .rc-marks-tbl td {
+        padding: 3px 5px !important;
+      }
+    }
+
+    /* ═══ MOBILE STUDENT CARD ═══ */
+    .stu-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stu-card-photo {
+      width: 40px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .stu-card-photo-ph {
+      width: 40px;
+      height: 50px;
+      background: var(--slate2);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .stu-card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .stu-card-name {
+      font-weight: 700;
+      font-size: .84rem;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stu-card-meta {
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stu-card-acts {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tbl-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tbl-scroll::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .tbl-scroll::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 2px;
+    }
+
+    @media(max-width:600px) {
+      .search-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .search-row input,
+      .search-row select {
+        width: 100%;
+      }
+
+      .stu-card-acts .btn {
+        padding: 5px 8px;
+        font-size: .68rem;
+      }
+    }
+
+    /* ═══ HAMBURGER MENU ═══ */
+    .hdr-hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+    }
+
+    .hdr-hamburger:hover {
+      background: rgba(255, 255, 255, .1);
+      border-radius: var(--r);
+    }
+
+    /* ═══ MOBILE SIDEBAR OVERLAY ═══ */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .4);
+      z-index: 190;
+    }
+
+    .sidebar-overlay.active {
+      display: block;
+    }
+
+    @media(max-width:768px) {
+      .hdr-hamburger {
+        display: flex;
+      }
+
+      .top-nav-bar {
+        padding: 0 16px;
+      }
+
+      .top-nav-logo-text h1 {
+        font-size: .75rem;
+      }
+
+      .top-nav-logo-text p {
+        font-size: .52rem;
+      }
+
+      .top-nav-name {
+        font-size: .72rem;
+      }
+
+      .top-nav-role {
+        font-size: .6rem;
+      }
+
+      .site-header {
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, .06);
+        box-shadow: 0 2px 16px rgba(0, 0, 0, .3);
+        transition: none;
+        transform: none !important;
+        top: 70px;
+        overflow: visible !important;
+      }
+
+      .nav-strip {
+        position: fixed;
+        left: 0;
+        top: 70px;
+        width: 100%;
+        max-width: 280px;
+        height: calc(100vh - 70px);
+        flex-direction: column;
+        padding: 16px 0;
+        z-index: 250;
+        background: linear-gradient(180deg, #0d2b45 0%, #0a2138 100%);
+        transform: translateX(-100%);
+        transition: transform .3s ease;
+        overflow-y: auto;
+      }
+
+      .site-header.active .nav-strip {
+        transform: translateX(0);
+      }
+
+      .main {
+        margin-left: 0;
+      }
+    }
+
+    @media(max-width:480px) {
+      .top-nav-bar {
+        flex-direction: column;
+        height: auto;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .top-nav-logo {
+        gap: 8px;
+      }
+
+      .top-nav-logo-img {
+        width: 40px;
+        height: 40px;
+      }
+
+      .top-nav-logo-text h1 {
+        font-size: .68rem;
+      }
+
+      .top-nav-logo-text p {
+        font-size: .48rem;
+      }
+
+      .top-nav-admin {
+        gap: 12px;
+      }
+
+      .top-nav-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: .85rem;
+      }
+
+      .top-nav-name {
+        font-size: .65rem;
+      }
+
+      .logout-btn {
+        padding: 6px 12px;
+        font-size: .7rem;
+      }
+
+      .nav-strip {
+        max-width: 260px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <!-- ═══════════ TOP NAVIGATION BAR ═══════════ -->
+  <div class="top-nav-bar">
+    <div class="top-nav-logo">
+      <div class="top-nav-logo-img">
+        <img src="https://www.muamc.edu.bd/wp-content/uploads/2025/01/logo-muam-scaled.jpeg" alt="Logo">
+      </div>
+      <div class="top-nav-logo-text">
+        <h1>Moinuddin Adarsha Mohila College</h1>
+        <p>Student Database System</p>
+      </div>
+    </div>
+    <div class="top-nav-admin">
+      <div class="top-nav-admin-info">
+        <div class="top-nav-avatar">A</div>
+        <div>
+          <div class="top-nav-name">Admin</div>
+          <div class="top-nav-role">System Admin</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+      <button class="hdr-hamburger" id="hdr-hamburger" onclick="toggleSidebar()">☰</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SIDEBAR HEADER ═══════════ -->
+  <header class="site-header">
+    <nav class="nav-strip" id="nav-strip">
+      <div class="nt active" onclick="switchTab('dashboard'); closeSidebar();">Dashboard</div>
+      <div class="nt" onclick="window.location.href='student-list.html'; closeSidebar();">Student Management</div>
+      <div class="nt" onclick="window.location.href='marks-entry.html'; closeSidebar();">Mark Entry</div>
+      <div class="nt" onclick="switchTab('teachers'); closeSidebar();">Teachers</div>
+      <div class="nt" onclick="switchTab('result'); closeSidebar();">Result Card</div>
+      <div class="nt" onclick="switchTab('admit'); closeSidebar();">Admit Card</div>
+      <div class="nt" onclick="window.location.href='analytics.html'; closeSidebar();"
+        style="border-top:1px solid rgba(255,255,255,.08);margin-top:8px;padding-top:16px;">Analytics</div>
+    </nav>
+  </header>
+
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <main class="main">
+
+    <!-- ═══════════ DASHBOARD ═══════════ -->
+    <div id="tc-dashboard" class="tc active">
+      <div class="pg-hd">
+        <h2>Dashboard</h2>
+        <p>Overall academic overview of Moinuddin Adarsha Mohila College</p>
+      </div>
+      <div class="summary-strip" id="stat-grid"></div>
+
+
+
+      <!-- ═══════════ MARKS ═══════════ -->
+    </div>
+
+    <!-- ═══════════ TEACHERS ═══════════ -->
+    <div id="tc-teachers" class="tc">
+      <div class="pg-hd">
+        <h2>Teacher Information Management</h2>
+        <p>Add, view, and manage teacher information</p>
+      </div>
+
+      <!-- Add Teacher Form Card -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Add New Teacher</h3><span class="meta">Fill in all required fields</span>
+        </div>
+        <div class="card-body">
+          <div id="teacher-add-alert"></div>
+          <div class="fg-grid">
+            <div class="fg"><label>Full Name *</label><input id="t-name" placeholder="Teacher's full name"></div>
+            <div class="fg"><label>Email *</label><input id="t-email" type="email" placeholder="teacher@example.com">
+            </div>
+            <div class="fg"><label>Phone Number *</label><input id="t-phone" placeholder="+880 1XXX XXXXXX"></div>
+            <div class="fg"><label>Subject(s) *</label><input id="t-subject" placeholder="e.g. English, Mathematics">
+            </div>
+            <div class="fg"><label>Class(es)</label>
+              <select id="t-class" multiple style="height:45px;">
+                <option value="Class-XI">Class XI</option>
+                <option value="Class-XII">Class XII</option>
+              </select>
+            </div>
+            <div class="fg"><label>Qualification *</label><input id="t-qualification" placeholder="e.g. B.A, M.A, B.Ed">
+            </div>
+            <div class="fg"><label>Experience (Years)</label><input id="t-experience" type="number" placeholder="0"
+                min="0"></div>
+            <div class="fg"><label>Employee ID</label><input id="t-empid" placeholder="T2024001"></div>
+            <div class="fg"><label>Joining Date</label><input id="t-joining" type="date"></div>
+            <div class="fg"><label>Address</label><input id="t-address" placeholder="Street address"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="saveTeacher()">Save Teacher</button>
+            <button class="btn btn-outline" onclick="clearTeacherForm()">Clear Form</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teachers List Card -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Teachers List</h3><span class="meta" id="teacher-count">0 Teachers</span>
+        </div>
+        <div class="card-body">
+          <div class="search-row">
+            <input id="t-search" placeholder="Search by name, email, or subject..." oninput="renderTeacherList()">
+            <button class="btn btn-gold btn-sm" onclick="downloadTeacherList()">Download List</button>
+          </div>
+        </div>
+        <div class="card-body np" id="teacher-list"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════ RESULT ═══════════ -->
+    <div id="tc-result" class="tc">
+      <div class="pg-hd no-print">
+        <h2>Result Card</h2>
+        <p>Generate and download examination result cards</p>
+      </div>
+
+      <div class="res-subtab-bar no-print">
+        <div class="res-stab active" id="rst-single" onclick="switchResultTab('single')"> Individual Result Search
+        </div>
+        <div class="res-stab" id="rst-bulk" onclick="switchResultTab('bulk')"> Group-wise All Results</div>
+      </div>
+
+      <div id="res-panel-single">
+        <div class="card rc-sel-card no-print">
+          <div class="card-head">
+            <h3>Result Search</h3><span class="meta">Search by class, group and roll number</span>
+          </div>
+          <div class="card-body">
+            <div class="fg-grid">
+              <div class="fg">
+                <label>Class *</label>
+                <select id="rs-class" onchange="searchResult()">
+                  <option value="">-- Select Class --</option>
+                  <option value="Class-XI">Class XI</option>
+                  <option value="Class-XII">Class XII</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Group *</label>
+                <select id="rs-group" onchange="searchResult()">
+                  <option value="">-- Select Group --</option>
+                  <option value="Science">Science</option>
+                  <option value="Humanities">Humanities</option>
+                  <option value="Business">Business Studies</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Session *</label>
+                <select id="rs-session" onchange="searchResult()">
+                  <option value="">-- Select Session --</option>
+                  <option value="2022–2023">2022–2023</option>
+                  <option value="2023–2024">2023–2024</option>
+                  <option value="2024–2025">2024–2025</option>
+                  <option value="2025–2026">2025–2026</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Roll Number *</label>
+                <input id="rs-roll" placeholder="Enter roll number..." oninput="searchResult()">
+              </div>
+              <div class="fg">
+                <label>Exam Type</label>
+                <select id="r-exam" onchange="searchResult()">
+                  <option value="">-- All --</option>
+                  <option>Half-Yearly</option>
+                  <option>Annual</option>
+                  <option>Selection Test</option>
+                  <option>Test</option>
+                  <option>HSC</option>
+                </select>
+              </div>
+            </div>
+            <div id="rs-match-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+        <div id="result-output"></div>
+      </div>
+
+      <div id="res-panel-bulk" style="display:none;">
+        <div class="card no-print">
+          <div class="card-head">
+            <h3>Group-wise Results for All Students</h3><span class="meta">With Excel download option</span>
+          </div>
+          <div class="card-body">
+            <div class="fg-grid">
+              <div class="fg">
+                <label>Class</label>
+                <select id="br-class" onchange="loadBulkResult()">
+                  <option value="">-- All Classes --</option>
+                  <option value="Class-XI">Class XI</option>
+                  <option value="Class-XII">Class XII</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Group</label>
+                <select id="br-group" onchange="loadBulkResult()">
+                  <option value="">-- All Groups --</option>
+                  <option value="Science">Science</option>
+                  <option value="Humanities">Humanities</option>
+                  <option value="Business">Business Studies</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Session</label>
+                <select id="br-session" onchange="loadBulkResult()">
+                  <option value="">-- All Sessions --</option>
+                  <option value="2022–2023">2022–2023</option>
+                  <option value="2023–2024">2023–2024</option>
+                  <option value="2024–2025">2024–2025</option>
+                  <option value="2025–2026">2025–2026</option>
+                </select>
+              </div>
+              <div class="fg">
+                <label>Exam Type</label>
+                <select id="br-exam" onchange="loadBulkResult()">
+                  <option value="">-- All --</option>
+                  <option>Half-Yearly</option>
+                  <option>Annual</option>
+                  <option>Selection Test</option>
+                  <option>Test</option>
+                  <option>HSC</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn btn-success" onclick="downloadExcel()">Download Excel</button>
+              <button class="btn btn-primary" onclick="window.print()">Print</button>
+            </div>
+          </div>
+        </div>
+        <div id="bulk-result-output">
+          <div class="card" style="margin-top:0;">
+            <div class="card-body">
+              <div class="empty-state">
+                <div class="es-rule"></div>
+                <p>Please select both Class and Group to view results.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ADMIT ═══════════ -->
+    <div id="tc-admit" class="tc">
+      <div class="pg-hd no-print">
+        <h2>Admit Card</h2>
+        <p>Generate and download examination admit cards</p>
+      </div>
+      <div class="card ac-sel no-print">
+        <div class="card-head">
+          <h3>Admit Card Configuration</h3>
+        </div>
+        <div class="card-body">
+          <div class="fg-grid">
+            <div class="fg"><label>Class *</label>
+              <select id="ad-class" onchange="filterAdmitStudents()">
+                <option value="">— Select Class —</option>
+                <option value="Class-XI">Class XI</option>
+                <option value="Class-XII">Class XII</option>
+              </select>
+            </div>
+            <div class="fg"><label>Group *</label>
+              <select id="ad-group" onchange="filterAdmitStudents()" disabled>
+                <option value="">— Select Group —</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business">Business Studies</option>
+              </select>
+            </div>
+            <div class="fg"><label>Examination Name</label>
+              <select id="ad-exam">
+                <option>Half-Yearly Examination</option>
+                <option>Annual Examination</option>
+                <option>Selection Test Examination</option>
+                <option>Test Examination</option>
+                <option>HSC Examination</option>
+              </select>
+            </div>
+            <div class="fg"><label>Session</label><input id="ad-session" value="2024–2025"></div>
+            <div class="fg"><label>Examination Start Date</label><input id="ad-date" type="date"></div>
+            <div class="fg"><label>Examination Centre</label><input id="ad-center" value="Moinuddin Adarsha Mohila College"></div>
+            <div class="fg"><label>Examination Time</label><input id="ad-time" value="10:00 AM"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Filtered student list for admit cards -->
+      <div id="admit-student-list" class="card no-print" style="display:none;">
+        <div class="card-head">
+          <h3 id="admit-list-hd">Students</h3>
+          <span class="meta" id="admit-list-count"></span>
+        </div>
+        <div class="card-body np" id="admit-list-body"></div>
+      </div>
+      <div id="admit-output"></div>
+    </div>
+
+    <!-- ═══════════ ADMIT CARD MODAL ═══════════ -->
+    <div id="admit-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);align-items:center;justify-content:center;padding:16px;">
+      <div style="background:#fff;border-radius:14px;width:100%;max-width:900px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#f8faff 0%,#fff 100%);border-radius:14px 14px 0 0;flex-shrink:0;">
+          <h3 style="font-family:Merriweather,serif;font-size:.95rem;font-weight:700;color:var(--navy);margin:0;" id="admit-modal-title">Admit Card</h3>
+          <button onclick="closeAdmitModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1;padding:2px 6px;border-radius:4px;">&#x2715;</button>
+        </div>
+        <div id="admit-modal-body" style="overflow-y:auto;padding:20px;flex:1;"></div>
+        <div style="padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:var(--slate);border-radius:0 0 14px 14px;flex-shrink:0;">
+          <button class="btn btn-success" onclick="printAdmitModal()">&#x1F5A8;&#xFE0F; Print</button>
+          <button class="btn btn-primary" onclick="downloadAdmitModalPDF()">&#x1F4E5; Download PDF</button>
+          <button class="btn btn-outline" onclick="closeAdmitModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+
+    // --- API CONFIGURATION FOR STATIC SERVERS ---
+    (function () {
+      const defaultBase = 'http://localhost:5000';
+      window.API_BASE = window.API_BASE !== undefined ? window.API_BASE : defaultBase;
+      const _origFetch = window.fetch;
+      window.fetch = function () {
+        let args = Array.prototype.slice.call(arguments);
+        let resource = args[0];
+        let config = args[1];
+        if (typeof resource === 'string' && resource.startsWith('/api')) {
+          resource = window.API_BASE + resource;
+        }
+        config = config || {};
+        config.credentials = 'include';
+        args[0] = resource;
+        args[1] = config;
+        return _origFetch.apply(window, args);
+      };
+    })();
+    // --------------------------------------------
+
+    /* ═══ SIDEBAR TOGGLE ═══ */
+    function toggleSidebar() {
+      const header = document.querySelector('.site-header');
+      const overlay = document.getElementById('sidebar-overlay');
+      header.classList.toggle('active');
+      overlay.classList.toggle('active');
+      document.body.classList.toggle('sidebar-open');
+    }
+
+    function closeSidebar() {
+      const header = document.querySelector('.site-header');
+      const overlay = document.getElementById('sidebar-overlay');
+      header.classList.remove('active');
+      overlay.classList.remove('active');
+      document.body.classList.remove('sidebar-open');
+    }
+
+    // Close sidebar when pressing Escape key
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeSidebar();
+        const modal = $('result-modal');
+        if (modal && modal.style.display === 'flex') {
+          closeResultModal();
+        }
+      }
+    });
+
+    // Close result modal when clicking outside (on backdrop)
+    document.addEventListener('click', function (e) {
+      const modal = $('result-modal');
+      if (!modal) return;
+      if (e.target === modal) {
+        closeResultModal();
+      }
+    });
+
+    /* ═══ COLLEGE LOGO ═══ */
+    const LOGO_IMG_HTML = '<img src="https://www.muamc.edu.bd/wp-content/uploads/2025/01/logo-muam-scaled.jpeg" alt="College Logo" style="width:100%;height:100%;object-fit:contain;display:block;">';
+    function getLogoHTML() { return LOGO_IMG_HTML; }
+
+    (function () {
+      const hd = document.getElementById('hdr-logo-container');
+      if (hd && !hd.querySelector('img')) { hd.innerHTML = LOGO_IMG_HTML; }
+    })();
+
+    /* ═══ SUBJECTS ═══ */
+    /*
+      Mark distribution rules:
+      — Common subjects (Bangla 1st, Bangla 2nd, English 1st, English 2nd, ICT):
+           CQ=70, MCQ=30, No Practical (Total 100)
+      — Science group subjects:
+           CQ=50, MCQ=25, Practical=25 (Total 100)
+      — Humanities & Business group subjects:
+           CQ=70, MCQ=30, No Practical (Total 100)
+    */
+    const SUBS = {
+      'Science': [
+        {
+          cat: 'Common Subjects', items: [
+            { name: 'Bangla 1st Paper', code: '101', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Bangla 2nd Paper', code: '102', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'English 1st Paper', code: '107', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'English 2nd Paper', code: '108', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Information & Communication Technology (ICT)', code: '275', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+          ]
+        },
+        {
+          cat: 'Science Group Subjects', items: [
+            { name: 'Physics 1st Paper', code: '174', hasPrac: true, cqMax: 50, mcqMax: 25, isRequired: true },
+            { name: 'Physics 2nd Paper', code: '175', hasPrac: true, cqMax: 50, mcqMax: 25, isRequired: true },
+            { name: 'Chemistry 1st Paper', code: '176', hasPrac: true, cqMax: 50, mcqMax: 25, isRequired: true },
+            { name: 'Chemistry 2nd Paper', code: '177', hasPrac: true, cqMax: 50, mcqMax: 25, isRequired: true },
+            { name: 'Biology 1st Paper', code: '178', hasPrac: true, cqMax: 50, mcqMax: 25, optionalGroup: 'scienceBio' },
+            { name: 'Biology 2nd Paper', code: '179', hasPrac: true, cqMax: 50, mcqMax: 25, optionalGroup: 'scienceBio' },
+            { name: 'Higher Mathematics 1st Paper', code: '265', hasPrac: true, cqMax: 50, mcqMax: 25, optionalGroup: 'scienceMath' },
+            { name: 'Higher Mathematics 2nd Paper', code: '266', hasPrac: true, cqMax: 50, mcqMax: 25, optionalGroup: 'scienceMath' },
+          ]
+        }
+      ],
+      'Humanities': [
+        {
+          cat: 'Common Subjects', items: [
+            { name: 'Bangla 1st Paper', code: '101', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Bangla 2nd Paper', code: '102', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'English 1st Paper', code: '107', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'English 2nd Paper', code: '108', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Information & Communication Technology (ICT)', code: '275', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+          ]
+        },
+        {
+          cat: 'Humanities Group Subjects', items: [
+            { name: 'Civics & Good Governance 1st Paper', code: '269', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Civics & Good Governance 2nd Paper', code: '270', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'History of Bangladesh & World Civilization', code: '304', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Economics 1st Paper', code: '109', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'humEcon' },
+            { name: 'Economics 2nd Paper', code: '110', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'humEcon' },
+            { name: 'Sociology', code: '116', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Social Work 1st Paper', code: '271', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Social Work 2nd Paper', code: '272', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Logic 1st Paper', code: '121', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'humLogic' },
+            { name: 'Logic 2nd Paper', code: '122', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'humLogic' },
+            { name: 'Islamic History & Culture', code: '267', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Islamic Studies / Psychology / Arts & Crafts (Optional/4th Subject)', code: '111', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+          ]
+        }
+      ],
+      'Business': [
+        {
+          cat: 'Common Subjects', items: [
+            { name: 'Bangla 1st Paper', code: '101', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Bangla 2nd Paper', code: '102', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'English 1st Paper', code: '107', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'English 2nd Paper', code: '108', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Information & Communication Technology (ICT)', code: '275', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+          ]
+        },
+        {
+          cat: 'Business Studies Group Subjects', items: [
+            { name: 'Accounting 1st Paper', code: '253', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Accounting 2nd Paper', code: '254', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Business Organization & Management 1st Paper', code: '277', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Business Organization & Management 2nd Paper', code: '278', hasPrac: false, cqMax: 70, mcqMax: 30, isRequired: true },
+            { name: 'Finance, Banking & Insurance 1st Paper', code: '292', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'busFBI' },
+            { name: 'Finance, Banking & Insurance 2nd Paper', code: '293', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'busFBI' },
+            { name: 'Production Management & Marketing 1st Paper', code: '294', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'busPMM' },
+            { name: 'Production Management & Marketing 2nd Paper', code: '295', hasPrac: false, cqMax: 70, mcqMax: 30, optionalGroup: 'busPMM' },
+          ]
+        }
+      ]
+    };
+
+    /* ═══ OPTIONAL SUBJECTS ═══ */
+    const OPTIONAL_SUBJECTS = {
+      'Science': [
+        { id: 'scienceBio', label: 'Biology (1st & 2nd Paper)', codes: ['178', '179'] },
+        { id: 'scienceMath', label: 'Higher Mathematics (1st & 2nd Paper)', codes: ['265', '266'] }
+      ],
+      'Humanities': [
+        { id: 'humLogic', label: 'Logic (1st & 2nd Paper)', codes: ['121', '122'] },
+        { id: 'humEcon', label: 'Economics (1st & 2nd Paper)', codes: ['109', '110'] }
+      ],
+      'Business': [
+        { id: 'busFBI', label: 'Finance, Banking & Insurance (1st & 2nd Paper)', codes: ['292', '293'] },
+        { id: 'busPMM', label: 'Production Management & Marketing (1st & 2nd Paper)', codes: ['294', '295'] }
+      ]
+    };
+
+    function flatSubs(g) { return (SUBS[g] || []).flatMap(c => c.items); }
+
+
+    function shouldIncludeSubject(sub, selectedOptionalId, group) {
+      // All subjects included in marks entry and GPA
+      return true;
+    }
+
+
+    function isOptionalForFailCount(sub, selectedOptionalId) {
+      // Only the SELECTED optional doesn't count toward fail
+      if (!sub.optionalGroup) return false; // Required subject counts toward fail
+      if (sub.optionalGroup === selectedOptionalId) return true; // Selected optional doesn't count toward fail
+      return false; // Non-selected optional DOES count toward fail
+    }
+
+    /* ═══ GRADING ═══ */
+    function grade(m) {
+      if (m >= 80) return { l: 'A+', g: 5.0 }; if (m >= 70) return { l: 'A', g: 4.0 };
+      if (m >= 60) return { l: 'A-', g: 3.5 }; if (m >= 50) return { l: 'B', g: 3.0 };
+      if (m >= 40) return { l: 'C', g: 2.0 }; if (m >= 33) return { l: 'D', g: 1.0 };
+      return { l: 'F', g: 0.0 };
+    }
+    function clampGPA(v) { const n = parseFloat(v) || 0; return n > 5.0 ? 5.0 : n < 1.0 ? 0.0 : n; }
+    function gcls(l) { return ({ 'A+': 'g-AP', 'A': 'g-A', 'A-': 'g-AM', 'B': 'g-B', 'C': 'g-C', 'D': 'g-D', 'F': 'g-F' })[l] || 'g-F'; }
+    function gpill(l) { const c = ({ 'A+': 'AP', 'A': 'A', 'A-': 'AM', 'B': 'B', 'C': 'C', 'D': 'D', 'F': 'F' })[l] || 'F'; return `<span class="gp gp-${c}">${l}</span>`; }
+
+    /* ═══ STORAGE — API-backed (replaces localStorage) ═══
+       In-memory cache so synchronous callers still work.
+       All writes go to the Flask backend → data/*.json files.
+       On page load we pre-fetch both collections into the cache.
+    */
+    const LS = (() => {
+      let _students = [];
+      let _marks = {};
+      let _ready = false;
+
+      /* ── low-level fetch helpers ── */
+      async function _get(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error('GET ' + url + ' → ' + r.status);
+        return r.json();
+      }
+      async function _post(url, body) {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!r.ok) throw new Error('POST ' + url + ' → ' + r.status);
+        return r.json();
+      }
+      async function _put(url, body) {
+        const r = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!r.ok) throw new Error('PUT ' + url + ' → ' + r.status);
+        return r.json();
+      }
+      async function _del(url) {
+        const r = await fetch(url, { method: 'DELETE' });
+        if (!r.ok) throw new Error('DELETE ' + url + ' → ' + r.status);
+        return r.json();
+      }
+
+      /* ── public sync read (uses cache) ── */
+      function students() { return _students; }
+      function marks() { return _marks; }
+
+      /* ── initialise cache from API ── */
+      async function init() {
+        try {
+          try {
+            const [sRes, mRes] = await Promise.all([
+              _get('/api/students'),
+              _get('/api/marks')
+            ]);
+            _students = (sRes && sRes.data) || [];
+            _marks = (mRes && mRes.data) || {};
+          } catch (apiErr) {
+            console.error('API not available — PostgreSQL backend required:', apiErr.message);
+            // No localStorage fallback — all data must come from PostgreSQL
+            _students = [];
+            _marks = {};
+          }
+          // FIX: Also load teachers from API into TeacherDB cache
+          await TeacherDB.load();
+          _ready = true;
+        } catch (e) {
+          console.error('Init failed:', e);
+          _ready = true;
+        }
+      }
+
+      /* ── save students: diff against cache, POST new / PUT changed ── */
+      async function saveS(arr) {
+        const oldIds = new Set(_students.map(s => s.id));
+        const newIds = new Set(arr.map(s => s.id));
+
+        /* deleted */
+        for (const s of _students) {
+          if (!newIds.has(s.id)) {
+            await _del('/api/students/' + s.id);
+          }
+        }
+        /* added */
+        for (const s of arr) {
+          if (!oldIds.has(s.id)) {
+            await _post('/api/students', s);
+          }
+        }
+        /* changed (simple JSON comparison) */
+        for (const s of arr) {
+          if (oldIds.has(s.id)) {
+            const old = _students.find(x => x.id === s.id);
+            if (JSON.stringify(old) !== JSON.stringify(s)) {
+              await _put('/api/students/' + s.id, s);
+            }
+          }
+        }
+        _students = arr;
+      }
+
+      /* ── save marks: POST each changed student's exam block ── */
+      async function saveM(data) {
+        for (const sid of Object.keys(data)) {
+          for (const examType of Object.keys(data[sid])) {
+            const block = data[sid][examType];
+            /* only push if changed */
+            if (JSON.stringify((_marks[sid] || {})[examType]) !== JSON.stringify(block)) {
+              await _post('/api/marks/' + sid, { examType, marks: block });
+            }
+          }
+        }
+        /* handle deleted exam entries */
+        for (const sid of Object.keys(_marks)) {
+          if (!data[sid]) continue;
+          for (const examType of Object.keys(_marks[sid])) {
+            if (!data[sid][examType]) {
+              await _del('/api/marks/' + sid + '/' + examType);
+            }
+          }
+        }
+        _marks = data;
+      }
+
+      /* ── clear all marks: delete from backend and reset cache ── */
+      async function clearAllMarks() {
+        try {
+          await _del('/api/marks');
+          _marks = {};
+          return true;
+        } catch (e) {
+          console.error('LS.clearAllMarks failed', e);
+          return false;
+        }
+      }
+
+      return { students, marks, saveS, saveM, init, clearAllMarks };
+    })();
+
+    /* ═══ PHOTO ═══ */
+    let curPhoto = '';
+    let editPhotoData = '';
+    function handlePhoto(inp) {
+      const f = inp.files[0]; if (!f) return;
+      if (!f.type.startsWith('image/')) { alert('Please select an image file.'); return; }
+      if (f.size > 2097152) { alert('Photo size must be 2 MB or less.'); return; }
+      const r = new FileReader();
+      r.onload = e => {
+        curPhoto = e.target.result;
+        const img = $('photo-preview-img'); img.src = curPhoto; img.style.display = 'block';
+        $('photo-hint').style.display = 'none';
+      };
+      r.onerror = () => alert('Failed to read photo file.');
+      r.readAsDataURL(f);
+    }
+    function clearPhoto() {
+      curPhoto = '';
+      const img = $('photo-preview-img'); img.src = ''; img.style.display = 'none';
+      $('photo-hint').style.display = 'flex';
+      $('s-photo-input').value = '';
+    }
+    function handleEditPhoto(inp) {
+      const f = inp.files[0]; if (!f) return;
+      if (!f.type.startsWith('image/')) { alert('Please select an image file.'); return; }
+      if (f.size > 2097152) { alert('Photo size must be 2 MB or less.'); return; }
+      const r = new FileReader();
+      r.onload = e => {
+        editPhotoData = e.target.result;
+        const img = $('efp-preview'); img.src = editPhotoData; img.style.display = 'block';
+        $('efp-hint').style.display = 'none';
+      };
+      r.onerror = () => alert('Failed to read photo file.');
+      r.readAsDataURL(f);
+    }
+    function clearEditPhoto() {
+      editPhotoData = '';
+      const img = $('efp-preview'); img.src = ''; img.style.display = 'none';
+      $('efp-hint').style.display = 'flex';
+      $('ef-photo-input').value = '';
+    }
+
+    /* ═══ LOGO UPLOAD ═══ */
+    let customLogo = '';
+    function handleLogoUpload(inp) {
+      const f = inp.files[0]; if (!f) return;
+      if (f.size > 1048576) { setAlert('logo-alert', 'err', 'Logo size must be 1 MB or less.'); return; }
+      const r = new FileReader();
+      r.onload = e => {
+        customLogo = e.target.result;
+        const prev = $('logo-preview'); prev.src = customLogo; prev.style.display = 'block';
+        $('logo-preview-ph').style.display = 'none';
+        $('hdr-logo-container').innerHTML = `<img src="${customLogo}" style="width:100%;height:100%;object-fit:contain;">`;
+        setAlert('logo-alert', 'ok', 'Logo uploaded successfully.');
+      };
+      r.readAsDataURL(f);
+    }
+    function clearLogoUpload() {
+      customLogo = '';
+      const prev = $('logo-preview'); prev.src = ''; prev.style.display = 'none';
+      $('logo-preview-ph').style.display = 'block';
+      $('hdr-logo-container').innerHTML = LOGO_IMG_HTML;
+      setAlert('logo-alert', 'info', 'Logo removed. Default logo restored.');
+    }
+    function getLogoSrc() { return customLogo || 'https://www.muamc.edu.bd/wp-content/uploads/2025/01/logo-muam-scaled.jpeg'; }
+
+    /* ═══ TABS ═══ */
+    function switchTab(t) {
+      document.querySelectorAll('.tc').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.nt').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.mob-nt').forEach(x => x.classList.remove('active'));
+      const tc = $('tc-' + t); if (tc) tc.classList.add('active');
+      const tabs = ['dashboard', 'add-student', 'students', 'teachers', 'result', 'admit'];
+      const idx = tabs.indexOf(t);
+      document.querySelectorAll('.nt')[idx]?.classList.add('active');
+      const mn = $('mn-' + t); if (mn) mn.classList.add('active');
+      if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Save current tab to localStorage
+      localStorage.setItem('currentTab', t);
+      if (t === 'dashboard') renderDash();
+      if (t === 'teachers') renderTeacherList();
+      if (t === 'admit') fillSelects();
+    }
+
+    function switchResultTab(tab) {
+      $('rst-single').classList.toggle('active', tab === 'single');
+      $('rst-bulk').classList.toggle('active', tab === 'bulk');
+      $('res-panel-single').style.display = tab === 'single' ? '' : 'none';
+      $('res-panel-bulk').style.display = tab === 'bulk' ? '' : 'none';
+      // Results will be loaded only when filters are selected, not automatically
+    }
+
+    /* ═══ GROUP TABS ═══ */
+    /* ═══ COUNT UP ANIMATION ═══ */
+    function animateCounter(element, finalValue, duration = 1500) {
+      let currentValue = 0;
+      const increment = finalValue / (duration / 16); // 16ms per frame
+      const startTime = Date.now();
+      const easeOutQuad = t => t * (2 - t); // Easing function for smooth deceleration
+
+      function update() {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeProgress = easeOutQuad(progress);
+        currentValue = Math.floor(finalValue * easeProgress);
+        element.textContent = currentValue;
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          element.textContent = finalValue;
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    /* ═══ DASHBOARD ═══ */
+    function renderDash() {
+      try {
+        const ss = LS.students(), db = LS.marks();
+        const xi = ss.filter(s => s.cls === 'Class-XI').length;
+        const xii = ss.filter(s => s.cls === 'Class-XII').length;
+        const sc = ss.filter(s => s.group === 'Science').length;
+        const hm = ss.filter(s => s.group === 'Humanities').length;
+        const bs = ss.filter(s => s.group === 'Business').length;
+        const rz = Object.keys(db).length;
+        const ph = ss.filter(s => s.photo).length;
+        const tc = TeacherDB.get().length;
+
+        const statGrid = $('stat-grid');
+        if (statGrid) {
+          // Array of values matching the order of tiles
+          const values = [ss.length, xi, xii, sc, hm, bs, rz, ph, tc];
+
+          statGrid.innerHTML = `
+        <div class="s-tile"><div class="s-val">0</div><div class="s-lbl">Total Students</div></div>
+        <div class="s-tile gold"><div class="s-val">0</div><div class="s-lbl">Class XI</div></div>
+        <div class="s-tile gold"><div class="s-val">0</div><div class="s-lbl">Class XII</div></div>
+        <div class="s-tile green"><div class="s-val">0</div><div class="s-lbl">Science Group</div></div>
+        <div class="s-tile amber"><div class="s-val">0</div><div class="s-lbl">Humanities Group</div></div>
+        <div class="s-tile red"><div class="s-val">0</div><div class="s-lbl">Business Group</div></div>
+        <div class="s-tile gold"><div class="s-val">0</div><div class="s-lbl">Results Generated</div></div>
+        <div class="s-tile purple"><div class="s-val">0</div><div class="s-lbl">Photos Attached</div></div>
+        <div class="s-tile purple"><div class="s-val">0</div><div class="s-lbl">Teachers</div></div>
+      `;
+
+          // Trigger animations for each counter with staggered timing
+          setTimeout(() => {
+            const counters = statGrid.querySelectorAll('.s-val');
+            counters.forEach((counter, index) => {
+              setTimeout(() => {
+                animateCounter(counter, values[index], 1200);
+              }, index * 100); // Stagger each counter by 100ms
+            });
+          }, 100);
+        }
+
+        const xiCount = $('xi-count');
+        if (xiCount) xiCount.textContent = xi + ' Students';
+
+        const xiiCount = $('xii-count');
+        if (xiiCount) xiiCount.textContent = xii + ' Students';
+
+        const grpMap = { 'sci': 'Science', 'hum': 'Humanities', 'bus': 'Business' };
+        const clsMap = { 'xi': 'Class-XI', 'xii': 'Class-XII' };
+        ['xi', 'xii'].forEach(cls => {
+          ['sci', 'hum', 'bus'].forEach(grp => {
+            const filtered = ss.filter(s => s.cls === clsMap[cls] && s.group === grpMap[grp]);
+            const contentEl = $(`${cls}-${grp}-content`);
+            if (contentEl) {
+              contentEl.innerHTML = renderGroupTable(filtered, grpMap[grp]);
+            }
+          });
+        });
+      } catch (err) {
+        console.error('renderDash error:', err);
+      }
+    }
+
+    function renderGroupTable(students, grp) {
+      if (!students.length) {
+        return `<div class="grp-empty">No students registered in ${grp} group yet.</div>`;
+      }
+      const pill = grp === 'Science' ? 'pill-sc' : grp === 'Humanities' ? 'pill-hm' : 'pill-bs';
+      return `<table class="grp-tbl">
+    <thead><tr>
+      <th>Photo</th><th>#</th><th>Name</th><th>Roll No.</th>
+      <th>Registration</th><th>Section</th><th>Session</th><th>Actions</th>
+    </tr></thead>
+    <tbody>${students.map((s, i) => `<tr>
+      <td>${s.photo ? `<img src="${s.photo}" style="width:30px;height:38px;object-fit:cover;border-radius:3px;border:1px solid var(--border);">`
+          : `<div style="width:30px;height:38px;background:var(--slate2);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted);">N/A</div>`}</td>
+      <td style="color:var(--muted);font-size:.72rem;">${i + 1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.roll}</td>
+      <td>${s.reg || '—'}</td>
+      <td>${s.section || '—'}</td>
+      <td>${s.session || '—'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-primary btn-xs" onclick="goMarks('${s.id}')">Marks</button>
+        <button class="btn btn-gold btn-xs" onclick="goResult('${s.id}')">Result</button>
+        <button class="btn btn-purple btn-xs" onclick="goAdmit('${s.id}')">Admit</button>
+        ${s.cls === 'Class-XI' ? `<button class="btn btn-success btn-xs" onclick="promoteStudent('${s.id}')">Promote to XII →</button>` : ''}
+      </td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+    }
+
+    /* ═══ SAVE STUDENT ═══ */
+    async function saveStudent() {
+      const n = v('s-name'), ro = v('s-roll'), re = v('s-reg'), cl = v('s-class'), gr = v('s-group');
+      const se = v('s-section'), fa = v('s-father'), mo = v('s-mother'), dob = v('s-dob');
+      const ph = v('s-phone'), rl = v('s-religion'), sn = v('s-session');
+      if (!n || !ro || !cl || !gr || !sn) { setAlert('add-alert', 'err', 'Name, Roll Number, Class, Group and Session are required.'); return; }
+      if (LS.students().find(s => s.roll === ro)) { setAlert('add-alert', 'err', 'A student with this roll number already exists.'); return; }
+      try {
+        const r = await fetch('/api/students', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: n, roll: ro, reg: re, cls: cl, group: gr, section: se, father: fa, mother: mo, dob, phone: ph, religion: rl, session: sn, photo: curPhoto })
+        });
+        const res = await r.json();
+        if (res.ok) {
+          LS.students().push(res.data);
+          setAlert('add-alert', 'ok', 'Student record saved successfully.');
+          clearStudentForm();
+        } else { setAlert('add-alert', 'err', res.message || 'Failed to save.'); }
+      } catch (e) { setAlert('add-alert', 'err', 'Server error: ' + e.message); }
+    }
+    function clearStudentForm() {
+      ['s-name', 's-roll', 's-reg', 's-section', 's-father', 's-mother', 's-dob', 's-phone', 's-religion'].forEach(id => $(id).value = '');
+      $('s-class').value = ''; $('s-group').value = ''; $('s-session').value = ''; clearPhoto();
+    }
+
+    /* ═══ EXCEL IMPORT ═══ */
+    let importData = [];
+    async function handleImportFile(input) {
+      const file = input.files[0];
+      if (!file) { return; }
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const response = await fetch('/api/students/import/preview', { method: 'POST', body: formData });
+        const result = await response.json();
+        if (result.ok) {
+          importData = result.data;
+          const preview = result.preview;
+          const previewHtml = `<strong style="color:var(--green);">✓ File loaded: ${preview.rows} rows found</strong><br>
+        <div style="margin-top:8px;max-height:150px;overflow-y:auto;">
+        ${preview.samples.map(row => `<div style="font-size:.75rem;margin:4px 0;padding:4px;background:#fff;border-radius:4px;">${Object.values(row).slice(0, 4).join(' | ')}</div>`).join('')}
+        </div>`;
+          $('import-preview-content').innerHTML = previewHtml;
+          $('import-preview').style.display = 'block';
+          $('import-submit').style.display = 'block';
+        } else {
+          setAlert('import-alert', 'err', result.message || 'Failed to parse Excel file');
+          $('import-preview').style.display = 'none';
+          $('import-submit').style.display = 'none';
+        }
+      } catch (e) {
+        setAlert('import-alert', 'err', 'Upload error: ' + e.message);
+      }
+    }
+
+    async function submitImport() {
+      if (!importData.length) {
+        setAlert('import-alert', 'err', 'No data to import');
+        return;
+      }
+      // Auto-fill session if missing, using filter value
+      const fy = ($$('fl-year') || '').trim();
+      if (fy) {
+        importData = importData.map(s => {
+          if (!s.session || s.session === '' || s.session === undefined) {
+            return { ...s, session: fy };
+          }
+          return s;
+        });
+      }
+      const btn = $('import-submit');
+      btn.disabled = true;
+      btn.textContent = 'Importing...';
+      try {
+        const response = await fetch('/api/students/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ students: importData })
+        });
+        const result = await response.json();
+        if (result.ok) {
+          setAlert('import-alert', 'ok', `${result.imported} students imported successfully. ${result.skipped > 0 ? result.skipped + ' skipped (duplicate roll numbers)' : ''}`);
+          await LS.init();
+          renderList();
+          setTimeout(() => {
+            $('import-file').value = '';
+            $('import-preview').style.display = 'none';
+            $('import-submit').style.display = 'none';
+            importData = [];
+          }, 1500);
+        } else {
+          setAlert('import-alert', 'err', result.message || 'Import failed');
+        }
+      } catch (e) {
+        setAlert('import-alert', 'err', 'Server error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Import Students';
+      }
+    }
+
+    function downloadTemplate(event) {
+      if (event) event.preventDefault();
+      const csv = 'Name,Roll,Registration,Class,Group,Section,Father,Mother,DOB,Phone,Religion,Session\n' +
+        'John Doe,2024001,REG001,Class-XI,Science,A,Ahmed Doe,Fatima Doe,2008-01-15,01712345678,Islam,2024-2025\n' +
+        'Jane Smith,2024002,REG002,Class-XI,Humanities,B,John Smith,Mary Smith,2008-03-22,01798765432,Islam,2024-2025\n' +
+        'Ali Rahman,2024003,REG003,Class-XI,Business,A,Mohammad Rahman,Aisha Rahman,2008-05-10,01856789012,Islam,2024-2025\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'student_import_template.csv');
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+
+    function pillCls(g) { return g === 'Science' ? 'pill-sc' : g === 'Humanities' ? 'pill-hm' : 'pill-bs'; }
+    function renderList() {
+      const q = ($$('search-inp') || '').toLowerCase();
+      const fc = $$('fl-class');
+      const fg = $$('fl-group');
+      const fy = $$('fl-year');
+
+      // Only show students if both class and group are selected
+      if (!fc || !fg) {
+        $('student-list').innerHTML = '<div class="card-body"><div class="empty-state"><div class="es-rule"></div><p>Please select both Class and Group to view students.</p></div></div>';
+        return;
+      }
+
+      // Show loading animation
+      $('student-list').innerHTML = `<div class="loading-container">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading students...</div>
+  </div>`;
+
+      // Simulate loading and render results after a short delay
+      setTimeout(() => {
+        let ss = LS.students();
+        ss = ss.filter(s => s.cls === fc && s.group === fg);
+        if (fy) {
+          const normFy = fy.replace(/–/g, '-');
+          ss = ss.filter(s => {
+            const normSession = (s.session || s.year || '').replace(/–/g, '-');
+            return normSession === normFy;
+          });
+        }
+        if (q) ss = ss.filter(s => s.name.toLowerCase().includes(q) || s.roll.includes(q));
+
+        if (!ss.length) {
+          $('student-list').innerHTML = '<div class="card-body"><div class="empty-state"><div class="es-rule"></div><p>No students found matching the search.</p></div></div>';
+          return;
+        }
+
+        // Sort students by name
+        ss.sort((a, b) => a.name.localeCompare(b.name));
+
+        const renderStudentRows = (students) => students.map((s, i) => `<tr>
+      <td>${s.photo ? `<img src="${s.photo}" style="width:40px;height:50px;object-fit:cover;border-radius:4px;border:1px solid var(--border);">` : `<div style="width:40px;height:50px;background:var(--slate2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted);">No Photo</div>`}</td>
+      <td style="color:var(--muted);">${i + 1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.roll}</td><td>${s.reg || '—'}</td>
+      <td><span class="pill ${pillCls(s.group)}">${s.group}</span></td>
+      <td>${s.session || '—'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn btn-primary btn-xs" onclick="goMarks('${s.id}')">Marks</button>
+        <button class="btn btn-gold btn-xs" onclick="editStudent('${s.id}')">Edit</button>
+        ${s.cls === 'Class-XI' ? `<button class="btn btn-success btn-xs" onclick="promoteStudent('${s.id}')">Promote →</button>` : ''}
+        <button class="btn btn-danger btn-xs" onclick="delStudent('${s.id}')">Delete</button>
+      </td></tr>`).join('');
+
+        // Single column layout for selected class and group
+        const html = `<div style="padding:12px;">
+      <div style="font-weight:600;color:var(--navy);font-size:.95rem;margin-bottom:12px;padding:8px 12px;background:var(--slate);border-radius:6px;">
+        ${fc} — ${fg} Group (${ss.length} students)
+      </div>
+      <div class="tbl-scroll">
+        <table class="data-tbl">
+          <thead>
+            <tr><th>Photo</th><th>#</th><th>Name</th><th>Roll</th><th>Reg</th><th>Group</th><th>Session</th><th>Actions</th></tr>
+          </thead>
+          <tbody>${renderStudentRows(ss)}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+        $('student-list').innerHTML = html;
+      }, 600); // Show loading for 600ms
+    }
+    async function delStudent(id) {
+      if (!confirm('All data for this student will be permanently deleted. Confirm?')) return;
+      try {
+        await fetch('/api/students/' + id, { method: 'DELETE' });
+        const m = LS.marks(); if (m[id]) await fetch('/api/marks/' + id, { method: 'DELETE' });
+        const si = LS.students().findIndex(s => s.id === id);
+        if (si > -1) LS.students().splice(si, 1);
+        delete LS.marks()[id];
+        renderList();
+      } catch (e) { alert('Delete failed: ' + e.message); }
+    }
+
+    async function editStudent(id) {
+      const stu = LS.students().find(s => s.id === id);
+      if (!stu) return;
+
+      // Populate the form with student data
+      $('ef-id').value = id;
+      $('ef-name').value = stu.name;
+      $('ef-roll').value = stu.roll;
+      $('ef-reg').value = stu.reg || '';
+      $('ef-class').value = stu.cls || '';
+      $('ef-group').value = stu.group || '';
+      $('ef-section').value = stu.section || '';
+      $('ef-father').value = stu.father || '';
+      $('ef-mother').value = stu.mother || '';
+      $('ef-dob').value = stu.dob || '';
+      $('ef-phone').value = stu.phone || '';
+      $('ef-religion').value = stu.religion || '';
+      $('ef-session').value = stu.session || '';
+
+      // Load existing photo if present
+      if (stu.photo) {
+        editPhotoData = stu.photo;
+        const img = $('efp-preview'); img.src = editPhotoData; img.style.display = 'block';
+        $('efp-hint').style.display = 'none';
+      } else {
+        editPhotoData = '';
+        const img = $('efp-preview'); img.src = ''; img.style.display = 'none';
+        $('efp-hint').style.display = 'flex';
+      }
+
+      // Store original state for cancel operation
+      $('edit-modal').dataset.editId = id;
+
+      // Show the edit modal
+      $('edit-modal').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      $('edit-modal').style.display = 'none';
+    }
+
+    async function saveEditStudent() {
+      const id = $('ef-id').value;
+      const n = $('ef-name').value;
+      const ro = $('ef-roll').value;
+      const re = $('ef-reg').value;
+      const cl = $('ef-class').value;
+      const gr = $('ef-group').value;
+      const se = $('ef-section').value;
+      const fa = $('ef-father').value;
+      const mo = $('ef-mother').value;
+      const dob = $('ef-dob').value;
+      const ph = $('ef-phone').value;
+      const rl = $('ef-religion').value;
+      const sn = $('ef-session').value;
+
+      if (!n || !ro || !cl || !gr || !sn) { setAlert('edit-alert', 'err', 'Name, Roll Number, Class, Group and Session are required.'); return; }
+
+      // Check if roll number is being changed to an existing one
+      if (LS.students().find(s => s.id !== id && s.roll === ro)) { setAlert('edit-alert', 'err', 'A student with this roll number already exists.'); return; }
+
+      try {
+        const stu = LS.students().find(s => s.id === id);
+        if (!stu) return;
+
+        // Prepare updated student object including photo
+        const updated = { ...stu, name: n, roll: ro, reg: re, cls: cl, group: gr, section: se, father: fa, mother: mo, dob, phone: ph, religion: rl, session: sn, photo: editPhotoData };
+
+        // Send to backend
+        const r = await fetch('/api/students/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updated) });
+        const res = await r.json();
+
+        if (res.ok) {
+          // Update cache
+          const idx = LS.students().findIndex(s => s.id === id);
+          if (idx > -1) LS.students()[idx] = updated;
+
+          setAlert('edit-alert', 'ok', 'Student information updated successfully.');
+          closeEditModal();
+          renderList();
+        } else {
+          setAlert('edit-alert', 'err', res.message || 'Failed to update.');
+        }
+      } catch (e) { setAlert('edit-alert', 'err', 'Server error: ' + e.message); }
+    }
+
+    async function promoteStudent(id) {
+      const stu = LS.students().find(s => s.id === id);
+      if (!stu) return;
+      if (stu.cls !== 'Class-XI') { alert('Only Class XI students can be promoted.'); return; }
+      if (!confirm(`Promote "${stu.name}" from Class XI to Class XII?`)) return;
+      try {
+        const updated = { ...stu, cls: 'Class-XII' };
+        const r = await fetch('/api/students/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updated) });
+        const res = await r.json();
+        if (res.ok) {
+          // Update cache
+          const idx = LS.students().findIndex(s => s.id === id);
+          if (idx > -1) LS.students()[idx] = updated;
+          renderDash();
+          renderList();
+          alert(`${stu.name} has been successfully promoted to Class XII!`);
+        } else {
+          alert('Promotion failed: ' + res.message);
+        }
+      } catch (e) { alert('Promotion failed: ' + e.message); }
+    }
+    function goMarks(id) { window.location.href = 'marks-entry.html?student=' + id; }
+    function goResult(id) {
+      openResultModal(id);
+    }
+    function openResultModal(id) {
+      const modal = $('result-modal');
+      const body = $('result-modal-body');
+      const stu = LS.students().find(s => s.id === id);
+      if (!stu) return;
+
+      // Set header with student name
+      $('result-modal-title').innerText = stu.name + ' (' + stu.roll + ' — ' + stu.cls + ')';
+
+      // Load result card into modal body
+      body.innerHTML = '<div class="empty-state"><div style="font-size:.85rem;color:var(--muted);">Loading result card...</div></div>';
+      modal.style.display = 'flex';
+
+      // Generate result card
+      const db = LS.marks(), avail = db[id] ? Object.keys(db[id]).filter(k => k !== 'selectedOptional') : [];
+      const selectedExam = $$('r-exam');
+      const tgt = selectedExam || (avail[avail.length - 1]) || 'Annual';
+      if (!tgt || !db[id] || !db[id][tgt]) {
+        body.innerHTML = '<div class="card"><div class="card-body"><div class="empty-state"><div class="es-rule"></div><p>No mark entry found for this student. Please enter marks first.</p></div></div></div>';
+        return;
+      }
+      loadResultIntoModal(id, tgt);
+    }
+    function closeResultModal() {
+      $('result-modal').style.display = 'none';
+      $('result-modal-body').innerHTML = '';
+    }
+    function loadResultIntoModal(sid, examType) {
+      const id = sid || '';
+      const body = $('result-modal-body');
+      if (!id) { body.innerHTML = ''; return; }
+      const stu = LS.students().find(s => s.id === id); if (!stu) return;
+      const db = LS.marks();
+      const marks = db[id][examType], subs = flatSubs(stu.group), cats = SUBS[stu.group] || [];
+
+      // ── Merit position: rank within same cls + group ──
+      const peers = LS.students().filter(s => s.cls === stu.cls && s.group === stu.group);
+      const peerScores = peers.map(p => {
+        const pMarks = db[p.id] || {};
+        const pExamKeys = Object.keys(pMarks);
+        const pKey = pExamKeys.includes(examType) ? examType : (pExamKeys[pExamKeys.length - 1] || null);
+        if (!pKey || !pMarks[pKey]) return { id: p.id, gpa: 0, total: 0 };
+        const pm = pMarks[pKey];
+        const pSubs = flatSubs(p.group);
+        const pOpt = pm.selectedOptional;
+        let pGPA = 0, pCnt = 0, pTotal = 0;
+        pSubs.forEach(sub => {
+          const m = pm[sub.code] || {};
+          if (!m || (m.cq === '' && m.mcq === '')) return;
+          const cq = Math.min(+m.cq || 0, sub.cqMax), mcq = Math.min(+m.mcq || 0, sub.mcqMax);
+          const prac = sub.hasPrac ? (+m.prac || 0) : 0;
+          const { g } = grade(cq + mcq);
+          const isOpt = isOptionalForFailCount(sub, pOpt);
+          if (isOpt) { if (g > 2.0) pGPA += (g - 2.0); }
+          else { pGPA += g; pCnt++; }
+          pTotal += cq + mcq + prac;
+        });
+        return { id: p.id, gpa: pCnt > 0 ? pGPA / pCnt : 0, total: pTotal };
+      });
+      peerScores.sort((a, b) => b.gpa - a.gpa || b.total - a.total);
+      const meritPos = peerScores.findIndex(p => p.id === id) + 1;
+      const meritTotal = peerScores.length;
+      const optionalSelected = marks.selectedOptional;
+      let tGPA = 0, cnt = 0, fail = 0, tMark = 0, mMax = 0, failSubs = [];
+      const ey = Object.values(marks)[0]?.ey || stu.year || '2024-2025';
+      const clsLabel = stu.cls === 'Class-XI' ? 'Class-XI' : 'Class-XII';
+      const grpLabel = stu.group === 'Science' ? 'Science' : stu.group === 'Humanities' ? 'Humanities' : 'Business Studies';
+
+      let tableRows = '';
+      cats.forEach((cat, ci) => {
+        if (ci > 0) {
+          tableRows += '<tr><td colspan="10" style="background:#e8e8e8;font-weight:700;text-align:center;padding:3px 6px;font-size:8pt;border:1px solid #bbb;">' + cat.cat + '</td></tr>';
+        }
+        cat.items.forEach(sub => {
+          const m = marks[sub.code] || {};
+          const cqM = sub.cqMax || 70, mcqM = sub.mcqMax || 30;
+          const cq = Math.min(+m.cq || 0, cqM), mcq = Math.min(+m.mcq || 0, mcqM), prac = sub.hasPrac ? (+m.prac || 0) : 0;
+          const theory = cq + mcq, tot = theory + prac, g = grade(tot);
+          const absent = (m.cq === '' && m.mcq === '');
+          const lg = absent ? 'Ab' : g.l;
+          const gpa = absent ? 0 : g.g;
+          const isSelectedOptional = isOptionalForFailCount(sub, optionalSelected);
+
+          // FIX: HSC optional subject — only GPA points above 2.0 are added; not in divisor
+          if (!absent) {
+            if (isSelectedOptional) {
+              if (gpa > 2.0) tGPA += (gpa - 2.0);
+              // cnt NOT incremented for optional
+            } else {
+              tGPA += gpa; cnt++;
+            }
+            tMark += tot;
+          }
+          mMax += (sub.cqMax || 70) + (sub.mcqMax || 30) + (sub.hasPrac ? 25 : 0);
+
+          if (lg === 'F' && !isSelectedOptional && !absent) {
+            fail++;
+            failSubs.push(sub.name);
+          }
+
+          const rowBg = g.l === 'F' ? 'background:#fff8f8;' : '';
+          const isOpt = sub.optionalGroup === optionalSelected;
+          tableRows += '<tr style="' + rowBg + '">' +
+            '<td class="sn">' + sub.name + (isOpt ? ' <span style="font-size:7pt;color:#0d2b45;font-weight:600;background:#e8f4f8;padding:1px 4px;border-radius:2px;">(Optional)</span>' : '') + ' <span style="font-size:7pt;color:#888;">' + sub.code + '</span></td>' +
+            '<td>100</td>' +
+            '<td>' + (absent ? 'A' : (cq || '0')) + '</td>' +
+            '<td>' + (absent ? 'A' : (mcq || '0')) + '</td>' +
+            '<td>' + (sub.hasPrac ? (absent ? 'A' : (prac || '0')) : '—') + '</td>' +
+            '<td style="font-weight:600;">' + (absent ? '0' : tot) + '</td>' +
+            '<td>—</td>' +
+            '<td>' + (absent ? '0.00' : gpa.toFixed(2)) + '</td>' +
+            '<td style="font-weight:700;' + (g.l === 'F' && !isOpt ? 'color:#b91c1c;' : '') + '\">' + lg + '</td>' +
+            '<td></td>' +
+            '</tr>';
+        });
+      });
+
+      const passed = fail === 0;
+      const avg = clampGPA(cnt > 0 ? tGPA / cnt : 0).toFixed(2);
+
+      let optionalSubjText = 'N/A';
+      if (optionalSelected) {
+        const optSubj = OPTIONAL_SUBJECTS[stu.group]?.find(o => o.id === optionalSelected);
+        if (optSubj) {
+          optionalSubjText = optSubj.label;
+        }
+      }
+
+      const qrTxt = 'MOINUDDIN ADARSHA MOHILA COLLEGE\nName: ' + stu.name + '\nRoll: ' + stu.roll + ' | Class: ' + clsLabel + '\nFather: ' + (stu.father || 'N/A') + '\nMother: ' + (stu.mother || 'N/A') + '\nAddress: ' + (stu.address || 'N/A') + '\nGroup: ' + grpLabel + ' | Exam: ' + examType + ' ' + ey + '\nOptional: ' + optionalSubjText + '\nGPA: ' + avg + ' | Result: ' + (passed ? 'Pass' : 'Fail');
+      const photoBlock = stu.photo
+        ? '<img src="' + stu.photo + '" class="rc-stu-photo" alt="Student Photo">'
+        : '<div class="rc-stu-photo-ph">Photo<br>Not<br>Available</div>';
+
+      var html = '';
+      html += '<div class="rc-page" id="rc-printable-modal">';
+      html += '<div class="rc-college-hdr">';
+      html += '<div class="rc-col-left">';
+      html += photoBlock;
+      html += '<div class="rc-stu-photo-lbl">Candidate\'s Photo</div>';
+      html += '</div>';
+      html += '<div class="rc-col-mid">';
+      html += '<h1>MOINUDDIN ADARSHA MOHILA COLLEGE</h1>';
+      html += '<img src="' + getLogoSrc() + '" class="rc-college-logo" alt="College Logo">';
+      html += '<p>Shamimabad, Bagbari, Sylhet.</p>';
+      html += '<span class="transcript-lbl">Academic Transcript</span>';
+      html += '</div>';
+      html += '<div class="rc-col-right">';
+      html += '<table>';
+      html += '<tr><th>Range</th><th>LG</th><th>GPA</th></tr>';
+      html += '<tr><td>80-100</td><td>A+</td><td>5.0</td></tr>';
+      html += '<tr><td>70-79</td><td>A</td><td>4.0</td></tr>';
+      html += '<tr><td>60-69</td><td>A-</td><td>3.5</td></tr>';
+      html += '<tr><td>50-59</td><td>B</td><td>3.0</td></tr>';
+      html += '<tr><td>40-49</td><td>C</td><td>2.0</td></tr>';
+      html += '<tr><td>33-39</td><td>D</td><td>1.0</td></tr>';
+      html += '<tr><td>0-32</td><td>F</td><td>0.0</td></tr>';
+      html += '</table>';
+      html += '</div>';
+      html += '</div>';
+      html += '<div class="rc-stu-block">';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Student Name</div><div>: ' + stu.name + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Father\'s Name</div><div>: ' + (stu.father || 'N/A') + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Mother\'s Name</div><div>: ' + (stu.mother || 'N/A') + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Class</div><div>: ' + clsLabel + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Roll Number</div><div>: ' + stu.roll + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Registration</div><div>: ' + (stu.reg || 'N/A') + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Group</div><div>: ' + grpLabel + '</div></div>';
+      html += '<div class="rc-stu-row"><div class="rc-stu-lbl">Examination</div><div>: ' + examType + ' ' + ey + '</div></div>';
+      html += '</div>';
+      html += '<div class="rc-exam-hdr">' + examType + ' Examination ' + ey + '</div>';
+      html += '<table class="rc-marks-tbl">';
+      html += '<tr><th class="lft">Subject</th><th>Total</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>Avg.</th><th>GPA</th><th>LG</th><th></th></tr>';
+      html += tableRows;
+      const failSubsText = failSubs.length > 0 ? failSubs.join(', ') : 'None';
+      html += '<tfoot>';
+      html += '<tr><td style="text-align:left;padding-left:6px;"><strong>Total GPA & Result</strong></td><td></td><td></td><td></td><td></td><td style="font-weight:600;">' + tMark + '/' + mMax + '</td><td></td><td style="font-weight:700;">' + avg + '</td><td style="font-weight:700;">' + (passed ? '<span style="color:#166534;">Pass</span>' : '<span style="color:#b91c1c;">Fail</span>') + '</td><td></td></tr>';
+      html += '</tfoot>';
+      html += '</table>';
+      html += '<div class="rc-bottom">';
+      html += '<div class="rc-summary-box">';
+      html += '<table>';
+      html += '<tr><td>Total Marks Obtained</td><td style="font-weight:700;">' + tMark + '</td></tr>';
+      html += '<tr><td>Total Marks</td><td>' + mMax + '</td></tr>';
+      html += '<tr><td>GPA</td><td style="font-weight:700;">' + avg + '</td></tr>';
+      html += '<tr><td>Result</td><td style="font-weight:700;' + (passed ? 'color:#166534;' : 'color:#b91c1c;') + '">' + (passed ? 'PASS' : 'FAIL') + '</td></tr>';
+      html += '<tr><td>Failed Subject(s)</td><td style="font-size:8pt;color:#b91c1c;">' + failSubsText + '</td></tr>';
+      html += '<tr><td>Working Days</td><td>...</td></tr>';
+      html += '<tr><td>Total Present</td><td>...</td></tr>';
+      html += '</table></div>';
+      html += '<div style="margin-top:4px;font-size:8pt;padding:4px 8px;border:1px solid #bbb;min-height:36px;"><strong>Remark:</strong></div>';
+      html += '</div>';
+      html += '<div class="rc-qr-center">';
+      html += '<div id="rc-qr-modal" style="border:1px solid #ccc;"></div>';
+      html += '<div style="font-size:7pt;color:#666;margin-top:2px;text-align:center;">QR Code</div>';
+      html += '</div>';
+      html += '<div style="margin-top:8px;padding:6px 8px;border:1px solid #e0e0e0;background:#f9f9f9;font-size:9pt;"><strong>Optional Subject Selected:</strong> ' + optionalSubjText + '</div>';
+      html += '<div style="margin-top:5px;padding:6px 10px;border:1px solid #bfdbfe;background:#eff6ff;font-size:9pt;font-weight:600;color:#1e3a8a;">Merit Position: ' + meritPos + (meritPos===1?'st':meritPos===2?'nd':meritPos===3?'rd':'th') + ' / ' + meritTotal + ' &nbsp;&mdash;&nbsp; ' + stu.cls + ' &middot; ' + stu.group + ' Group</div>';
+      html += '<div class="rc-sign-row">';
+      html += '<div class="rc-sign-box"><div class="rc-sign-line"></div><div class="rc-sign-lbl">Class Teacher</div></div>';
+      html += '<div class="rc-sign-box"><div class="rc-sign-line"></div><div class="rc-sign-lbl">Guardian</div></div>';
+      html += '<div class="rc-sign-box"><div class="rc-sign-line"></div><div class="rc-sign-lbl">Principal</div></div>';
+      html += '</div>';
+      html += '<div class="rc-gen-note">Generated by Academic Management System — Moinuddin Adarsha Mohila College, Shamimabad, Bagbari, Sylhet.</div>';
+      const _printTs = new Date().toLocaleString('en-GB', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+      html += '<div style="text-align:center;font-size:7pt;color:#999;margin-top:4px;border-top:1px dashed #ddd;padding-top:4px;">Date &amp; Time of Printing: ' + _printTs + '</div>';
+      html += '</div>';
+
+      body.innerHTML = html;
+      // FIX: Generate QR code synchronously — no timeout
+      makeQR('rc-qr-modal', qrTxt);
+    }
+    function goAdmit(id) {
+      switchTab('admit');
+      setTimeout(() => {
+        const stu = LS.students().find(s => s.id === id);
+        if (!stu) return;
+        $('ad-class').value = stu.cls;
+        const grpSel = $('ad-group');
+        grpSel.disabled = false;
+        grpSel.value = stu.group;
+        filterAdmitStudents();
+        // Open modal for this specific student after list renders
+        setTimeout(() => openAdmitModal(id), 300);
+      }, 150);
+    }
+
+    function filterAdmitStudents() {
+      const cls = $$('ad-class'), grp = $$('ad-group');
+      const grpSel = $('ad-group');
+      // Enable group dropdown once class is selected
+      if (cls) { grpSel.disabled = false; } else { grpSel.disabled = true; grpSel.value = ''; }
+      const listCard = $('admit-student-list');
+      const listBody = $('admit-list-body');
+      const listHd = $('admit-list-hd');
+      const listCnt = $('admit-list-count');
+      if (!cls || !grp) { listCard.style.display = 'none'; return; }
+      const ss = LS.students().filter(s => s.cls === cls && s.group === grp);
+      listHd.textContent = cls + ' — ' + grp + ' Group';
+      listCnt.textContent = ss.length + ' Students';
+      listCard.style.display = '';
+      if (!ss.length) {
+        listBody.innerHTML = '<div class="empty-state" style="padding:20px;"><p>No students found for this class and group.</p></div>';
+        return;
+      }
+      listBody.innerHTML = '<table class="data-tbl"><thead><tr><th>#</th><th>Photo</th><th>Name</th><th>Roll No.</th><th>Action</th></tr></thead><tbody>' +
+        ss.map((s, i) => '<tr>' +
+          '<td style="color:var(--muted);">' + (i + 1) + '</td>' +
+          '<td>' + (s.photo ? '<img src="' + s.photo + '" style="width:32px;height:40px;object-fit:cover;border-radius:3px;border:1px solid var(--border);">' : '<div style="width:32px;height:40px;background:var(--slate2);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.55rem;color:var(--muted);">N/A</div>') + '</td>' +
+          '<td><strong>' + s.name + '</strong></td>' +
+          '<td>' + s.roll + '</td>' +
+          '<td><button class="btn btn-primary btn-sm" onclick="openAdmitModal(\'' + s.id + '\')">View Admit Card</button></td>' +
+          '</tr>'
+        ).join('') + '</tbody></table>';
+    }
+
+    let _admitCurrentId = null;
+    function openAdmitModal(id) {
+      const stu = LS.students().find(s => s.id === id); if (!stu) return;
+      _admitCurrentId = id;
+      const et = $$('ad-exam'), ey = $$('ad-session'), sd = $$('ad-date'), ct = $$('ad-center'), tm = $$('ad-time');
+      const html = buildAdmit(stu, et, ey, sd, ct, tm, 'ac-qr-modal-' + id);
+      $('admit-modal-body').innerHTML = html;
+      $('admit-modal-title').textContent = stu.name + ' (' + stu.roll + ')';
+      $('admit-modal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      makeQR('ac-qr-modal-' + id, 'ADMIT CARD | ' + stu.name + ' | Roll: ' + stu.roll + ' | ' + et + ' ' + ey);
+    }
+
+    function closeAdmitModal() {
+      $('admit-modal').style.display = 'none';
+      document.body.style.overflow = '';
+      _admitCurrentId = null;
+    }
+
+    function printAdmitModal() {
+      const el = $('admit-modal-body');
+      if (!el) return;
+      const stu = _admitCurrentId ? LS.students().find(s => s.id === _admitCurrentId) : null;
+      const win = window.open('', '_blank', 'width=900,height=700,scrollbars=yes');
+      if (!win) { alert('Pop-up blocked. Please allow pop-ups and try again.'); return; }
+      win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Admit Card</title>');
+      win.document.write('<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">');
+      win.document.write('<style>' + document.querySelector('style').textContent + '@media print{body{padding:0;}@page{size:A4 portrait;margin:10mm;}}</style>');
+      win.document.write('</head><body>');
+      win.document.write(el.innerHTML);
+      win.document.write('</body></html>');
+      win.document.close();
+      setTimeout(() => win.print(), 500);
+    }
+
+    function downloadAdmitModalPDF() {
+      const el = _admitCurrentId ? $('ac-' + _admitCurrentId) : $('admit-modal-body').firstElementChild;
+      if (!el) return;
+      const stu = _admitCurrentId ? LS.students().find(s => s.id === _admitCurrentId) : null;
+      html2pdf().set(pdfOpt('AdmitCard_' + (stu ? stu.roll + '_' + stu.name : 'admit') + '.pdf')).from(el).save();
+    }
+
+    function fillSelects() {
+      // Legacy — now handled by filterAdmitStudents with class/group dropdowns
+      // Still enable group dropdown if class already chosen
+      const cls = $$('ad-class');
+      if (cls) $('ad-group').disabled = false;
+    }
+
+    /* ═══ SEARCH RESULT ═══ */
+    function searchResult() {
+      const cls = $$('rs-class'), grp = $$('rs-group'), sn = $$('rs-session'), roll = ($$('rs-roll') || '').trim();
+      $('result-output').innerHTML = '';
+      const ml = $('rs-match-list');
+      if (!cls && !grp && !sn && !roll) { ml.innerHTML = ''; return; }
+      let ss = LS.students();
+      if (cls) ss = ss.filter(s => s.cls === cls);
+      if (grp) ss = ss.filter(s => s.group === grp);
+      if (sn) {
+        const normSn = sn.replace(/–/g, '-');
+        ss = ss.filter(s => {
+          const normSession = (s.session || s.year || '').replace(/–/g, '-');
+          return normSession === normSn;
+        });
+      }
+      if (roll) ss = ss.filter(s => s.roll.includes(roll) || s.name.toLowerCase().includes(roll.toLowerCase()));
+      if (!ss.length) {
+        ml.innerHTML = '<div class="alert alert-info">No students found.</div>'; return;
+      }
+      const db = LS.marks();
+      const et = $$('r-exam');
+      ml.innerHTML = ss.map(s => {
+        const examKeys = db[s.id] ? Object.keys(db[s.id]).filter(k => k !== 'selectedOptional') : [];
+        const resolvedExam = (et && examKeys.includes(et)) ? et : (examKeys[examKeys.length - 1] || null);
+        const hasMarks = examKeys.length > 0;
+        const examText = hasMarks ? examKeys.join(', ') : 'No exams recorded';
+        return `<div class="card" style="margin-bottom:12px;">
+  <div class="card-head">
+    <h3 style="font-size:.85rem;">${s.name}</h3>
+    <span class="meta">${s.cls} — ${s.group} Group</span>
+  </div>
+  <div class="card-body" style="padding:14px 20px;">
+    <div class="alert alert-ok" style="margin-bottom:12px;">
+      <strong>${s.name}</strong> &nbsp;|&nbsp; Roll: ${s.roll}
+      &nbsp;|&nbsp; Reg: ${s.reg || '—'}
+      &nbsp;|&nbsp; Session: ${s.session || '—'}
+      &nbsp;|&nbsp; Exams: <em>${examText}</em>
+    </div>
+    <div class="btn-row" style="margin-top:0;">
+      ${hasMarks
+        ? `<button class="btn btn-primary btn-sm" onclick="loadResult('${s.id}')">View Full Result</button>`
+        : `<span style="font-size:.75rem;color:#92400e;font-weight:600;">No Marks Entered</span>`}
+      <button class="btn btn-gold btn-sm" onclick="goAdmit('${s.id}')">Admit Card</button>
+    </div>
+  </div>
+</div>`;
+      }).join('');
+    }
+
+    /* ═══ BULK RESULT ═══ */
+    function loadBulkResult() {
+      const cls = $$('br-class'), grp = $$('br-group'), sn = $$('br-session'), et = $$('br-exam');
+      const out = $('bulk-result-output');
+
+      // Check if BOTH Class AND Group are selected
+      if (!cls || !grp) {
+        out.innerHTML = `<div class="card"><div class="card-body"><div class="empty-state">
+      <div class="es-rule"></div>
+      <p>Please select both Class and Group to view results.</p>
+    </div></div></div>`;
+        return;
+      }
+
+      // Show loading animation
+      out.innerHTML = `<div class="loading-container">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading results...</div>
+  </div>`;
+
+      // Simulate loading and render results after a short delay
+      setTimeout(() => {
+        let ss = LS.students();
+        ss = ss.filter(s => s.cls === cls && s.group === grp);
+        if (sn) {
+          const normSn = sn.replace(/–/g, '-');
+          ss = ss.filter(s => {
+            const normSession = (s.session || s.year || '').replace(/–/g, '-');
+            return normSession === normSn;
+          });
+        }
+
+        if (!ss.length) {
+          out.innerHTML = `<div class="card"><div class="card-body"><div class="empty-state">
+        <div class="es-rule"></div>
+        <p>No students found for the selected filter.</p>
+      </div></div></div>`;
+          return;
+        }
+
+        const db = LS.marks();
+        // Show only the selected group and class
+        const groups = [grp];
+        const classes = [cls];
+
+        let html = '';
+        groups.forEach(g => {
+          classes.forEach(c => {
+            const students = ss.filter(s => s.group === g && s.cls === c);
+            if (!students.length) return;
+
+            const subs = flatSubs(g);
+            html += `<div class="bulk-group-section">
+          <div class="bulk-group-hd">
+            <span>${g} Group — ${c}</span>
+            <span style="font-size:.75rem;opacity:.75;">${students.length} Students</span>
+          </div>
+          <div class="bulk-tbl-wrap">
+          <table class="bulk-tbl">
+            <thead>
+              <tr>
+                <th rowspan="2" style="min-width:30px;">#</th>
+                <th rowspan="2" style="min-width:100px;">Name</th>
+                <th rowspan="2" style="min-width:70px;">Roll</th>
+                <th rowspan="2" style="min-width:80px;">Reg. No.</th>
+                ${subs.map(s => `<th colspan="3" style="min-width:90px;">${s.name.split('(')[0].trim()}</th>`).join('')}
+                <th rowspan="2" style="min-width:70px;">Total Marks</th>
+                <th rowspan="2" style="min-width:50px;">GPA</th>
+                <th rowspan="2" style="min-width:70px;">Result</th>
+              </tr>
+              <tr>
+                ${subs.map(s => `<th>CQ</th><th>MCQ</th><th>${s.hasPrac ? 'PR' : '—'}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>`;
+
+            students.forEach((stu, i) => {
+              const examKeys = db[stu.id] ? Object.keys(db[stu.id]) : [];
+              const tgt = et || (examKeys[examKeys.length - 1]);
+              const marks = (tgt && db[stu.id] && db[stu.id][tgt]) ? db[stu.id][tgt] : {};
+              let tGPA = 0, cnt = 0, fail = 0, tMark = 0;
+
+              const subCells = subs.map(sub => {
+                const m = marks[sub.code] || {};
+                const cqM = sub.cqMax || 70, mcqM = sub.mcqMax || 30;
+                const cq = Math.min(+m.cq || 0, cqM), mcq = Math.min(+m.mcq || 0, mcqM), prac = sub.hasPrac ? (+m.prac || 0) : 0;
+                const theory = cq + mcq, tot = theory + prac, g = grade(tot);
+                const absent = (m.cq === undefined || m.cq === '') && (m.mcq === undefined || m.mcq === '');
+                tGPA += (absent ? 0 : g.g); cnt++;
+                if (!absent && g.l === 'F') fail++;
+                tMark += absent ? 0 : tot;
+                const fc = g.l === 'F' ? 'color:#b91c1c;font-weight:700;' : '';
+                return `<td style="${fc}">${absent ? '—' : (cq || 0)}</td><td style="${fc}">${absent ? '—' : (mcq || 0)}</td><td>${sub.hasPrac ? (absent ? '—' : (prac || 0)) : '—'}</td>`;
+              }).join('');
+
+              const avg = clampGPA(cnt > 0 ? tGPA / cnt : 0).toFixed(2);
+              const passed = fail === 0;
+              html += `<tr>
+            <td>${i + 1}</td>
+            <td style="text-align:left;font-weight:600;">${stu.name}</td>
+            <td>${stu.roll}</td>
+            <td>${stu.reg || '—'}</td>
+            ${subCells}
+            <td style="font-weight:700;">${tMark || '—'}</td>
+            <td style="font-weight:700;">${tMark ? avg : '—'}</td>
+            <td class="${passed && tMark ? 'bulk-pass' : 'bulk-fail'}">${tMark ? (passed ? 'Pass' : 'Fail') : '—'}</td>
+          </tr>`;
+            });
+
+            html += `</tbody></table></div></div>`;
+          });
+        });
+
+        out.innerHTML = html || `<div class="card"><div class="card-body"><div class="empty-state">
+      <div class="es-rule"></div>
+      <p>No results found for the selected filter.</p>
+    </div></div></div>`;
+      }, 600); // Show loading for 600ms
+    }
+
+    /* ═══ EXCEL DOWNLOAD ═══ */
+    function downloadExcel() {
+      const cls = $$('br-class'), grp = $$('br-group'), et = $$('br-exam');
+
+      // Check if BOTH Class AND Group are selected
+      if (!cls || !grp) {
+        alert('Please select both Class and Group to download results.');
+        return;
+      }
+
+      let ss = LS.students();
+      ss = ss.filter(s => s.cls === cls && s.group === grp);
+      if (!ss.length) { alert('No students found.'); return; }
+      const db = LS.marks();
+      const groups = [grp];
+      const classes = [cls];
+      let csvRows = [];
+      groups.forEach(g => {
+        classes.forEach(c => {
+          const students = ss.filter(s => s.group === g && s.cls === c);
+          if (!students.length) return;
+          const subs = flatSubs(g);
+          csvRows.push([`${g} Group — ${c}`]);
+          const h2 = ['#', 'Name', 'Roll Number', 'Registration'];
+          subs.forEach(s => {
+            const nm = s.name.split('(')[0].trim();
+            h2.push(nm + ' (CQ)'); h2.push(nm + ' (MCQ)'); h2.push(nm + (s.hasPrac ? ' (PR)' : ' (—)'));
+          });
+          h2.push('Total Marks', 'GPA', 'Result');
+          csvRows.push(h2);
+          students.forEach((stu, i) => {
+            const examKeys = db[stu.id] ? Object.keys(db[stu.id]).filter(k => k !== 'selectedOptional') : [];
+            const tgt = et || (examKeys[examKeys.length - 1]);
+            const marks = (tgt && db[stu.id] && db[stu.id][tgt]) ? db[stu.id][tgt] : {};
+            const optionalSelected = marks.selectedOptional;
+            let tGPA = 0, cnt = 0, fail = 0, tMark = 0;
+            const row = [i + 1, stu.name, stu.roll, stu.reg || ''];
+            subs.forEach(sub => {
+              const m = marks[sub.code] || {};
+              const cqM = sub.cqMax || 70, mcqM = sub.mcqMax || 30;
+              const cq = Math.min(+m.cq || 0, cqM), mcq = Math.min(+m.mcq || 0, mcqM), prac = sub.hasPrac ? (+m.prac || 0) : 0;
+              const theory = cq + mcq, tot = theory + prac, g_ = grade(tot);
+              const absent = (m.cq === undefined || m.cq === '') && (m.mcq === undefined || m.mcq === '');
+              const isSelectedOptional = isOptionalForFailCount(sub, optionalSelected);
+
+              // All subjects count in GPA and total marks
+              tGPA += (absent ? 0 : g_.g); cnt++;
+              tMark += absent ? 0 : tot;
+
+              // Only non-selected optional counts toward fail
+              if (!absent && g_.l === 'F' && !isSelectedOptional) {
+                fail++;
+              }
+              row.push(absent ? '' : (cq || 0)); row.push(absent ? '' : (mcq || 0)); row.push(sub.hasPrac ? (absent ? '' : (prac || 0)) : '');
+            });
+            const avg = clampGPA(cnt > 0 ? tGPA / cnt : 0).toFixed(2);
+            const passed = fail === 0;
+            row.push(tMark || '', tMark ? avg : '', tMark ? (passed ? 'Pass' : 'Fail') : '');
+            csvRows.push(row);
+          });
+          csvRows.push([]);
+        });
+      });
+      const bom = '\uFEFF';
+      const csv = csvRows.map(r => r.map(c => {
+        const s = String(c).replace(/"/g, '""');
+        return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s}"` : s;
+      }).join(',')).join('\n');
+      const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const fn = `Results_${grp || 'All'}_${cls || 'All_Classes'}.csv`;
+      a.download = fn; a.click(); URL.revokeObjectURL(a.href);
+    }
+
+
+    /* ═══ RESULT CARD ═══ */
+    function loadResult(sid) {
+      openResultModal(sid);
+    }
+    /* ═══ ADMIT CARD ═══ */
+    function buildAdmit(stu, et, ey, sd, ct, tm, qrId) {
+      const subs = flatSubs(stu.group);
+      const photoH = stu.photo ? `<img src="${stu.photo}" class="ac-photo" alt="Photo">` : `<div class="ac-photo-ph"><div>Photo Not Attached</div></div>`;
+      const dobF = stu.dob ? new Date(stu.dob).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : stu.dob || '—';
+      const sdF = sd ? new Date(sd).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—';
+      const grpLabel = stu.group === 'Science' ? 'Science' : stu.group === 'Humanities' ? 'Humanities' : 'Business Studies';
+      const subRows = subs.map((sub, i) => `<tr>
+    <td style="text-align:center;">${i + 1}</td>
+    <td>${sub.name}</td>
+    <td style="text-align:center;">${sub.code}</td>
+  </tr>`).join('');
+
+      return `
+  <div class="ac-page" id="ac-${stu.id}">
+    <div class="ac-wm">ADMIT CARD</div>
+    <div class="ac-top-bar"></div>
+    <div class="ac-hdr">
+      <div class="ac-hdr-logo"><img src="${getLogoSrc()}" alt="Logo" style="width:100%;height:100%;object-fit:contain;"></div>
+      <div class="ac-hdr-mid">
+        <h1>MOINUDDIN ADARSHA MOHILA COLLEGE</h1>
+        <h2>Shamimabad, Bagbari, Sylhet — Bangladesh</h2>
+        <p>Higher Secondary (HSC) — Government Approved</p>
+      </div>
+      <div class="ac-hdr-qr"><div id="${qrId}"></div><span>Scan QR Code</span></div>
+    </div>
+    <div class="ac-admit-title">A D M I T &nbsp; C A R D</div>
+    <div class="ac-exam-bar">
+      <div class="ac-ei"><span class="ac-el">Examination:</span><span class="ac-ev">${et}</span></div>
+      <div class="ac-ei"><span class="ac-el">Session:</span><span class="ac-ev">${ey}</span></div>
+      <div class="ac-ei"><span class="ac-el">Exam Starts:</span><span class="ac-ev">${sdF}</span></div>
+      <div class="ac-ei"><span class="ac-el">Time:</span><span class="ac-ev">${tm}</span></div>
+      <div class="ac-ei"><span class="ac-el">Centre:</span><span class="ac-ev">${ct}</span></div>
+    </div>
+    <div class="ac-body">
+      <div>
+        <div class="ac-det-grid">
+          <div class="ac-di"><span class="ac-dl">Student Name:</span><span class="ac-dv"><strong>${stu.name}</strong></span></div>
+          <div class="ac-di"><span class="ac-dl">Roll Number:</span><span class="ac-dv"><strong>${stu.roll}</strong></span></div>
+          <div class="ac-di"><span class="ac-dl">Registration:</span><span class="ac-dv">${stu.reg || '—'}</span></div>
+          <div class="ac-di"><span class="ac-dl">Class:</span><span class="ac-dv">${stu.cls}</span></div>
+          <div class="ac-di"><span class="ac-dl">Group:</span><span class="ac-dv">${grpLabel} Group</span></div>
+          <div class="ac-di"><span class="ac-dl">Section:</span><span class="ac-dv">${stu.section || '—'}</span></div>
+          <div class="ac-di"><span class="ac-dl">Father's Name:</span><span class="ac-dv">${stu.father || '—'}</span></div>
+          <div class="ac-di"><span class="ac-dl">Mother's Name:</span><span class="ac-dv">${stu.mother || '—'}</span></div>
+          <div class="ac-di"><span class="ac-dl">Date of Birth:</span><span class="ac-dv">${dobF}</span></div>
+          <div class="ac-di"><span class="ac-dl">Religion:</span><span class="ac-dv">${stu.religion || '—'}</span></div>
+        </div>
+        <div class="ac-sub-lbl">Subject List</div>
+        <table class="ac-sub-tbl">
+          <thead><tr><th>Serial</th><th>Subject Name</th><th>Code</th></tr></thead>
+          <tbody>${subRows}</tbody>
+        </table>
+        <div style="border:1px solid #0d2b45;padding:9px 12px;margin-top:10px;font-size:.7rem;line-height:1.85;color:#0f172a;">
+          <strong style="display:block;margin-bottom:4px;font-size:.72rem;color:#0d2b45;">Examination Instructions:</strong>
+          1. This Admit Card must be presented at the examination hall without fail.<br>
+          2. Candidates must arrive at the centre at least 30 minutes before the scheduled time.<br>
+          3. Mobile phones, calculators, and all electronic devices are strictly prohibited.<br>
+          4. Any form of unfair means will result in immediate expulsion and exam cancellation.<br>
+          5. Candidates must bring their own stationery (pen, pencil, ruler, eraser, etc.).<br>
+          6. This Admit Card must be kept safely until results are officially declared.<br>
+          7. In case of any discrepancy, report immediately to the Examination Controller.
+        </div>
+      </div>
+      <div class="ac-photo-col">
+        ${photoH}
+        <div class="ac-photo-lbl">Candidate's Photo</div>
+
+      </div>
+    </div>
+    <div class="ac-notice">
+      <span class="ac-notice-ttl">Important Instructions</span>
+      <strong>1.</strong> This admit card must be brought to the examination hall. &nbsp;
+      <strong>2.</strong> Candidates must be present at the centre 30 minutes before the exam. &nbsp;
+      <strong>3.</strong> Mobile phones and electronic devices are strictly prohibited. &nbsp;
+      <strong>4.</strong> Use of unfair means will result in cancellation of the exam and is a punishable offence.
+    </div>
+    <div class="ac-signs">
+      <div class="ac-sign-box"><div class="ac-sign-line"></div><div class="ac-sign-nm">Controller of Examination</div></div>
+      <div class="ac-sign-box"><div class="ac-sign-line"></div><div class="ac-sign-nm">Principal's Signature &amp; Seal</div></div>
+      <div class="ac-sign-box"><div class="ac-sign-line"></div><div class="ac-sign-nm">Candidate's Signature</div></div>
+    </div>
+    <div class="ac-foot">Issue Date: ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+    <div class="ac-btm-bar"></div>
+  </div>`;
+    }
+
+    function loadAdmit() {
+      // Legacy stub — admit cards now open via openAdmitModal() from the filtered list
+      // Kept to avoid JS errors from any lingering callers
+    }
+
+    function removeCombinedAdmitButton() {
+      document.querySelectorAll('button').forEach(btn => {
+        if (btn.textContent.trim().includes("All Students' Admit Cards") || btn.textContent.trim().includes('Combined PDF')) {
+          btn.remove();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      removeCombinedAdmitButton();
+      const observer = new MutationObserver(removeCombinedAdmitButton);
+      const target = document.getElementById('admit-output') || document.body;
+      observer.observe(target, { childList: true, subtree: true });
+    });
+
+    function genAllAdmits() {
+      const ss = LS.students();
+      if (!ss.length) { alert('No students registered.'); return; }
+      const et = $$('ad-exam'), ey = $$('ad-session'), sd = $$('ad-date'), ct = $$('ad-center'), tm = $$('ad-time');
+      let html = '';
+      ss.forEach(stu => { html += `<div style="page-break-after:always;">` + buildAdmit(stu, et, ey, sd, ct, tm, `acq-${stu.id}`) + `</div>`; });
+      $('admit-output').innerHTML = html + `<div class="btn-row no-print" style="justify-content:center;margin-top:16px;">
+    <button class="btn btn-primary" onclick="window.print()">Print All</button>
+    <button class="btn btn-outline" onclick="window.location.href='student-list.html'">Back to List</button>
+  </div>`;
+      // FIX: Generate QR synchronously for all admit cards
+      ss.forEach(stu => makeQR(`acq-${stu.id}`, 'ADMIT CARD | ' + stu.name + ' | Roll: ' + stu.roll + ' | ' + et + ' ' + ey));
+    }
+
+    /* ═══ TEACHERS MANAGEMENT ═══
+       FIX: TeacherDB now uses Flask API instead of localStorage-only.
+       Teachers are stored server-side in data/teachers.json.
+       In-memory cache (_teachers) keeps things fast for sync reads.
+    */
+    let _teachersCache = [];
+
+    const TeacherDB = {
+      // Sync read from cache (populated by init / reload)
+      get() { return _teachersCache; },
+
+      async load() {
+        try {
+          const r = await fetch('/api/teachers');
+          const res = await r.json();
+          if (res.ok) { _teachersCache = res.data || []; }
+        } catch (e) {
+          console.warn('TeacherDB.load failed, using cache:', e.message);
+        }
+        return _teachersCache;
+      },
+
+      async add(obj) {
+        const r = await fetch('/api/teachers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(obj)
+        });
+        const res = await r.json();
+        if (res.ok) {
+          _teachersCache.push(res.data);
+          return res.data;
+        }
+        throw new Error(res.message || 'Failed to add teacher');
+      },
+
+      async update(id, obj) {
+        const r = await fetch('/api/teachers/' + id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(obj)
+        });
+        const res = await r.json();
+        if (res.ok) {
+          const idx = _teachersCache.findIndex(t => t.id === id);
+          if (idx > -1) _teachersCache[idx] = res.data;
+          return res.data;
+        }
+        throw new Error(res.message || 'Failed to update teacher');
+      },
+
+      async delete(id) {
+        const r = await fetch('/api/teachers/' + id, { method: 'DELETE' });
+        const res = await r.json();
+        if (res.ok) {
+          _teachersCache = _teachersCache.filter(t => t.id !== id);
+          return true;
+        }
+        throw new Error(res.message || 'Failed to delete teacher');
+      }
+    };
+
+    async function saveTeacher() {
+      const name = v('t-name'), email = v('t-email'), phone = v('t-phone'), subject = v('t-subject'), qualification = v('t-qualification');
+      if (!name || !email || !phone || !subject || !qualification) {
+        setAlert('teacher-add-alert', 'err', 'Please fill all required fields (marked with *)');
+        return;
+      }
+      if (!email.includes('@')) {
+        setAlert('teacher-add-alert', 'err', 'Please enter a valid email address');
+        return;
+      }
+      const classes = Array.from(document.getElementById('t-class').selectedOptions).map(o => o.value);
+      const isEditing = !!window.currentEditTeacherId;
+      const id = window.currentEditTeacherId || null;
+
+      const teacherData = {
+        name, email, phone, subject,
+        classes: classes.join(', ') || '—',
+        qualification,
+        experience: parseInt($$('t-experience')) || 0,
+        empid: v('t-empid'),
+        joining: $$('t-joining'),
+        address: v('t-address'),
+      };
+      try {
+        if (isEditing) {
+          await TeacherDB.update(id, teacherData);
+          setAlert('teacher-add-alert', 'ok', 'Teacher updated successfully! ✓');
+        } else {
+          await TeacherDB.add(teacherData);
+          setAlert('teacher-add-alert', 'ok', 'Teacher saved successfully! ✓');
+        }
+        window.currentEditTeacherId = null;
+        setTimeout(() => {
+          clearTeacherForm();
+          renderTeacherList();
+        }, 1200);
+      } catch (e) {
+        setAlert('teacher-add-alert', 'err', 'Error saving teacher: ' + e.message);
+      }
+    }
+
+    function clearTeacherForm() {
+      document.getElementById('t-name').value = '';
+      document.getElementById('t-email').value = '';
+      document.getElementById('t-phone').value = '';
+      document.getElementById('t-subject').value = '';
+      // Clear multi-select properly
+      const classSelect = document.getElementById('t-class');
+      Array.from(classSelect.options).forEach(opt => opt.selected = false);
+      document.getElementById('t-qualification').value = '';
+      document.getElementById('t-experience').value = '';
+      document.getElementById('t-empid').value = '';
+      document.getElementById('t-joining').value = '';
+      document.getElementById('t-address').value = '';
+      window.currentEditTeacherId = null;
+      // Clear alert message
+      setAlert('teacher-add-alert', '', '');
+    }
+
+    function renderTeacherList() {
+      const search = v('t-search').toLowerCase();
+      let teachers = TeacherDB.get();
+      if (search) {
+        teachers = teachers.filter(t =>
+          t.name.toLowerCase().includes(search) ||
+          t.email.toLowerCase().includes(search) ||
+          t.subject.toLowerCase().includes(search) ||
+          (t.qualification || '').toLowerCase().includes(search)
+        );
+      }
+      const cnt = document.getElementById('teacher-count');
+      if (cnt) cnt.textContent = teachers.length + ' Teacher' + (teachers.length !== 1 ? 's' : '');
+
+      let html = '';
+      if (teachers.length === 0) {
+        html = '<div class="empty-state"><div class="es-rule"></div><p>No teachers found. Add a new teacher to get started.</p></div>';
+      } else {
+        html = '<div class="tbl-wrap"><table class="data-tbl"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Subject(s)</th><th>Class(es)</th><th>Qualification</th><th>Exp.</th><th>Actions</th></tr></thead><tbody>';
+        teachers.forEach((t, i) => {
+          html += `<tr>
+        <td>${i + 1}</td>
+        <td style="font-weight:600;">${t.name}</td>
+        <td>${t.email}</td>
+        <td>${t.phone}</td>
+        <td><span class="pill pill-sc">${t.subject}</span></td>
+        <td>${t.classes}</td>
+        <td>${t.qualification}</td>
+        <td>${t.experience}</td>
+        <td>
+          <button class="btn btn-sm btn-gold" onclick="editTeacher('${t.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteTeacher('${t.id}')">Delete</button>
+        </td>
+      </tr>`;
+        });
+        html += '</tbody></table></div>';
+      }
+      document.getElementById('teacher-list').innerHTML = html;
+    }
+
+    function editTeacher(id) {
+      const teacher = TeacherDB.get().find(t => t.id === id);
+      if (!teacher) return;
+      document.getElementById('t-name').value = teacher.name;
+      document.getElementById('t-email').value = teacher.email;
+      document.getElementById('t-phone').value = teacher.phone;
+      document.getElementById('t-subject').value = teacher.subject;
+      document.getElementById('t-qualification').value = teacher.qualification;
+      document.getElementById('t-experience').value = teacher.experience;
+      document.getElementById('t-empid').value = teacher.empid;
+      document.getElementById('t-joining').value = teacher.joining;
+      document.getElementById('t-address').value = teacher.address;
+      const classes = document.getElementById('t-class');
+      Array.from(classes.options).forEach(opt => { opt.selected = teacher.classes.includes(opt.value); });
+
+      // Store the edit ID so saveTeacher knows to update instead of create
+      window.currentEditTeacherId = id;
+
+      document.getElementById('t-name').focus();
+      setAlert('teacher-add-alert', 'info', 'Editing teacher. Click Save to update.');
+    }
+
+    async function deleteTeacher(id) {
+      if (!confirm('Are you sure? This action cannot be undone.')) return;
+      try {
+        await TeacherDB.delete(id);
+        setAlert('teacher-add-alert', 'ok', 'Teacher deleted successfully.');
+        renderTeacherList();
+      } catch (e) {
+        setAlert('teacher-add-alert', 'err', 'Delete failed: ' + e.message);
+      }
+    }
+
+    function downloadTeacherList() {
+      const teachers = TeacherDB.get();
+      if (!teachers.length) { alert('No teachers to download'); return; }
+      const header = ['#', 'Name', 'Email', 'Phone', 'Subject(s)', 'Class(es)', 'Qualification', 'Experience (Yrs)', 'Employee ID', 'Joining Date', 'Address'];
+      const rows = teachers.map((t, i) => [i + 1, t.name, t.email, t.phone, t.subject, t.classes, t.qualification, t.experience, t.empid, t.joining || '—', t.address || '—']);
+      const csvRows = [header, ...rows];
+      const bom = '\uFEFF';
+      const csv = csvRows.map(r => r.map(c => {
+        const s = String(c).replace(/"/g, '""');
+        return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s}"` : s;
+      }).join(',')).join('\n');
+      const blob = new Blob([bom + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Teachers_List_' + new Date().toLocaleDateString().replace(/\//g, '-') + '.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    /* ═══ CLEAR MARKS ═══ */
+    function loadTeacherDropdown() {
+      const teachers = TeacherDB.get();
+      // This function can be used to populate dropdowns in other sections if needed
+    }
+
+    /* ═══ PDF ═══ */
+    const pdfOpt = (f) => ({ margin: [0, 0, 0, 0], filename: f, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2.5, useCORS: true, letterRendering: true, logging: false, windowWidth: 794 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } });
+
+    function dlResultPDF(sid) {
+      const el = $('rc-printable'); if (!el) return;
+      const stu = LS.students().find(s => s.id === sid);
+      const btn = $('rc-pdf-btn'); if (btn) { btn.textContent = 'Please wait...'; btn.disabled = true; }
+      html2pdf().set(pdfOpt(`Result_${stu?.roll}_${stu?.name}.pdf`)).from(el).save()
+        .then(() => { if (btn) { btn.textContent = 'Download PDF'; btn.disabled = false; } });
+    }
+    function dlAdmitPDF(sid) {
+      const el = $('ac-' + sid); if (!el) return;
+      const stu = LS.students().find(s => s.id === sid);
+      const btn = $('ac-pdf-btn'); if (btn) { btn.textContent = 'Please wait...'; btn.disabled = true; }
+      html2pdf().set(pdfOpt(`AdmitCard_${stu?.roll}_${stu?.name}.pdf`)).from(el).save()
+        .then(() => { if (btn) { btn.textContent = 'Download PDF'; btn.disabled = false; } });
+    }
+
+    function printResultFromModal() {
+      const el = $('rc-printable-modal');
+      if (!el) return;
+      const printWindow = window.open('', '', 'height=600,width=800');
+      printWindow.document.write('<html><head><title>Result Card</title>');
+      printWindow.document.write('<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&display=swap" rel="stylesheet">');
+      printWindow.document.write('<style>' + document.querySelector('style').textContent + '</style>');
+      printWindow.document.write('</head><body>');
+      printWindow.document.write(el.outerHTML);
+      printWindow.document.write('</body></html>');
+      printWindow.document.close();
+      setTimeout(() => printWindow.print(), 250);
+    }
+
+    function downloadResultPDFFromModal() {
+      const el = $('rc-printable-modal');
+      if (!el) return;
+      const title = $('result-modal-title');
+      html2pdf().set(pdfOpt(`Result_${title?.textContent}.pdf`)).from(el).save();
+    }
+
+    /* ═══ UTILS ═══ */
+    function $(id) {
+      const el = document.getElementById(id);
+      if (!el && typeof console !== 'undefined') {
+        console.warn('Element not found:', id);
+      }
+      return el;
+    }
+    function $$(id) { return ($(id) || {}).value || ''; }
+    function v(id) { return $$(id).trim(); }
+    function setAlert(elId, type, msg) {
+      const el = $(elId); if (!el) return;
+      const cls = type === 'ok' ? 'alert-ok' : type === 'err' ? 'alert-err' : 'alert-info';
+      el.innerHTML = `<div class="alert ${cls}">${msg}</div>`;
+      setTimeout(() => el.innerHTML = '', 4500);
+    }
+    function makeQR(id, txt) {
+      const el = $(id); if (!el || typeof QRCode === 'undefined') return;
+      try { new QRCode(el, { text: txt, width: 60, height: 60, colorDark: '#0d2b45', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch (e) { }
+    }
+
+    /* ═══ LOGIN / AUTH ═══ */
+    const AUTH = { key: 'muamc_auth' };
+
+    async function checkSession() {
+      try {
+        const response = await fetch('/api/auth-status');
+        const result = await response.json();
+        return result;
+      } catch (error) {
+        return { authenticated: false };
+      }
+    }
+
+    async function doLogin() {
+      const uid = document.getElementById('l-uid').value.trim();
+      const pw = document.getElementById('l-pw').value;
+      const errEl = document.getElementById('login-err-msg');
+      const uidInp = document.getElementById('l-uid');
+      const pwInp = document.getElementById('l-pw');
+      const btn = document.getElementById('login-submit-btn');
+      uidInp.classList.remove('err'); pwInp.classList.remove('err');
+      if (btn) { btn.disabled = true; btn.textContent = 'Logging in...'; }
+      try {
+        const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid, pw }) });
+        const res = await r.json();
+        if (res.ok) {
+          errEl.style.display = 'none';
+          /* load data then show UI */
+          await LS.init();
+          const ov = document.getElementById('login-overlay');
+          ov.style.transition = 'opacity .4s ease';
+          ov.style.opacity = '0';
+          setTimeout(() => { ov.style.display = 'none'; renderDash(); }, 420);
+        } else {
+          uidInp.classList.add('err'); pwInp.classList.add('err');
+          errEl.textContent = res.message || 'Invalid User ID or Password';
+          errEl.style.display = 'block';
+          errEl.classList.remove('login-err-show');
+          void errEl.offsetWidth;
+          errEl.classList.add('login-err-show');
+          pwInp.value = '';
+          setTimeout(() => { uidInp.classList.remove('err'); pwInp.classList.remove('err'); }, 1800);
+        }
+      } catch (e) {
+        errEl.textContent = 'Cannot reach server. Is Flask running?';
+        errEl.style.display = 'block';
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = 'Login &rarr;'; }
+      }
+    }
+
+    async function doLogout() {
+      if (!confirm('Are you sure you want to logout?')) return;
+      try {
+        await fetch('/api/logout', { method: 'POST' });
+      } catch (error) {
+        // Ignore error
+      }
+      location.reload();
+    }
+
+    function togglePw() {
+      const inp = document.getElementById('l-pw');
+      const eye = document.getElementById('pw-eye');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        eye.innerHTML = '&#128683;';
+      } else {
+        inp.type = 'password';
+        eye.innerHTML = '&#128065;';
+      }
+    }
+
+    /* ═══ BULK MARKS IMPORT ═══ */
+    function findSubjectByCode(code, group) {
+      if (!SUBS[group]) return null;
+      for (const cat of SUBS[group]) {
+        for (const sub of cat.items) {
+          if (sub.code == code) return sub;
+        }
+      }
+      return null;
+    }
+
+    let bulkMarksData = [];
+
+
+    /* ═══ INIT ═══ */
+    (async function () {
+      try {
+        const sess = await checkSession();
+        if (sess.authenticated) {
+          if (sess.role !== 'admin') {
+            window.location.href = 'dashboard.html';
+            return;
+          }
+
+          await LS.init();
+          renderDash();
+          // Load saved tab from localStorage
+          const savedTab = localStorage.getItem('currentTab');
+          if (savedTab && ['dashboard', 'add-student', 'students', 'teachers', 'result', 'admit'].includes(savedTab)) {
+            switchTab(savedTab);
+          }
+          // Restore scroll position
+          const savedScroll = localStorage.getItem('scrollPosition');
+          if (savedScroll) {
+            window.scrollTo(0, parseInt(savedScroll));
+          }
+        } else {
+          window.location.href = 'login.html';
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+        // Show error to user
+        alert('Error loading application: ' + err.message + '\n\nCheck browser console for details.');
+      }
+    })();
+
+    // Save scroll position on scroll
+    window.onscroll = function () {
+      localStorage.setItem('scrollPosition', window.scrollY);
+    };
+  </script>
+
+  <!-- ═══════════ EDIT STUDENT MODAL ═══════════ -->
+  <div id="edit-modal">
+    <div class="edit-modal-card">
+      <div class="edit-modal-header">
+        <h3>Edit Student Information</h3>
+        <button class="edit-modal-close" onclick="closeEditModal()">✕</button>
+      </div>
+      <div class="edit-modal-body">
+        <input type="hidden" id="ef-id">
+        <div id="edit-alert"></div>
+        <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px;">
+          <div>
+            <div class="photo-well" id="efp-well" onclick="document.getElementById('ef-photo-input').click()"
+              style="width:100px;height:125px;">
+              <img id="efp-preview" src="" alt="" style="display:none;">
+              <div class="pw-hint" id="efp-hint">
+                <strong>Update Photo</strong>
+                Passport Size<br>JPG / PNG<br>Max 2 MB
+              </div>
+              <input type="file" id="ef-photo-input" accept="image/*" onchange="handleEditPhoto(this)"
+                style="display:none;">
+            </div>
+            <button class="btn btn-danger btn-xs" onclick="clearEditPhoto()" style="margin-top:6px;width:100%;">Remove
+              Photo</button>
+          </div>
+          <div style="flex:1;min-width:280px;">
+            <div class="fg-grid">
+              <div class="fg"><label>Full Name *</label><input id="ef-name" placeholder="Student's full name"></div>
+              <div class="fg"><label>Roll Number *</label><input id="ef-roll" placeholder="e.g. 2024001"></div>
+              <div class="fg"><label>Registration Number</label><input id="ef-reg"
+                  placeholder="Board registration number"></div>
+              <div class="fg"><label>Class *</label>
+                <select id="ef-class">
+                  <option value="">— Select Class —</option>
+                  <option value="Class-XI">Class XI</option>
+                  <option value="Class-XII">Class XII</option>
+                </select>
+              </div>
+              <div class="fg"><label>Group *</label>
+                <select id="ef-group">
+                  <option value="">— Select Group —</option>
+                  <option value="Science">Science</option>
+                  <option value="Humanities">Humanities</option>
+                  <option value="Business">Business Studies</option>
+                </select>
+              </div>
+              <div class="fg"><label>Section</label><input id="ef-section" placeholder="A / B / C"></div>
+              <div class="fg"><label>Father's Name</label><input id="ef-father" placeholder="Father's full name"></div>
+              <div class="fg"><label>Mother's Name</label><input id="ef-mother" placeholder="Mother's full name"></div>
+              <div class="fg"><label>Date of Birth</label><input id="ef-dob" type="date"></div>
+              <div class="fg"><label>Mobile Number</label><input id="ef-phone" placeholder="Contact number"></div>
+              <div class="fg"><label>Religion</label><input id="ef-religion" placeholder="Islam / Hindu / Other"></div>
+              <div class="fg"><label>Session *</label>
+                <select id="ef-session">
+                  <option value="">— Select Session —</option>
+                  <option value="2022–2023">2022–2023</option>
+                  <option value="2023–2024">2023–2024</option>
+                  <option value="2024–2025">2024–2025</option>
+                  <option value="2025–2026">2025–2026</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="edit-modal-footer">
+        <button class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditStudent()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ RESULT MODAL ═══════════ -->
+  <div id="result-modal">
+    <div class="result-modal-card">
+      <div class="result-modal-header">
+        <h3 id="result-modal-title">Result Card</h3>
+        <button class="result-modal-close" onclick="closeResultModal()">✕</button>
+      </div>
+      <div class="result-modal-body" id="result-modal-body"></div>
+      <div class="result-modal-footer">
+        <button class="btn btn-success" onclick="printResultFromModal()">Print</button>
+        <button class="btn btn-primary" onclick="downloadResultPDFFromModal()">Download PDF</button>
+        <button class="btn btn-outline" onclick="closeResultModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

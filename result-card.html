@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Result Card — Moinuddin Adarsha Mohila College</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* ═══ DESIGN TOKENS ═══ */
+    :root {
+      --navy:#0d2b45; --navy2:#174070; --navy3:#1f5490;
+      --gold:#a97c28; --gold2:#c9973a; --gold3:#e8b84b;
+      --slate:#f1f4f8; --slate2:#e8ecf2; --white:#fff;
+      --txt:#0f172a; --txt2:#334155; --muted:#64748b;
+      --border:#dde3ed; --border2:#c8d2e0;
+      --red:#b91c1c; --green:#166534; --amber:#92400e;
+      --shadow-sm:0 1px 4px rgba(13,43,69,.08); --shadow:0 4px 16px rgba(13,43,69,.09);
+      --shadow-lg:0 8px 32px rgba(13,43,69,.14); --r:6px; --r-md:10px; --r-lg:14px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Source Sans 3',sans-serif;background:var(--slate);color:var(--txt);display:flex;flex-direction:column;}
+
+    /* TOP NAV */
+    .top-nav-bar{height:64px;background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 2px 12px rgba(0,0,0,.18);position:sticky;top:0;z-index:200;gap:12px;}
+    .top-nav-logo{display:flex;align-items:center;gap:12px;min-width:0;}
+    .top-nav-logo-img{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--gold2);flex-shrink:0;background:#fff;}
+    .top-nav-logo-img img{width:100%;height:100%;object-fit:contain;display:block;}
+    .top-nav-logo-text h1{font-family:'Merriweather',serif;font-size:.9rem;font-weight:700;color:#fff;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .top-nav-logo-text p{font-size:.68rem;color:rgba(255,255,255,.65);white-space:nowrap;}
+    .top-nav-admin{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+    .top-nav-admin-info{display:flex;align-items:center;gap:8px;}
+    .top-nav-avatar{width:34px;height:34px;border-radius:50%;background:var(--gold2);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center;}
+    .top-nav-name{font-size:.8rem;font-weight:600;color:#fff;}
+    .top-nav-role{font-size:.68rem;color:rgba(255,255,255,.6);}
+    .logout-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;transition:background .15s;}
+    .logout-btn:hover{background:rgba(255,255,255,.22);}
+    .hdr-hamburger{background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;padding:6px;border-radius:6px;display:none;}
+
+  
+    /* RESULT MODAL */
+    #result-modal{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;}
+    .result-modal-card{background:#fff;border-radius:14px;width:100%;max-width:860px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:auto;max-height:90vh;display:flex;flex-direction:column;}
+    .result-modal-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#f8faff 0%,#fff 100%);border-radius:14px 14px 0 0;flex-shrink:0;}
+    .result-modal-header h3{font-family:'Merriweather',serif;font-size:.95rem;font-weight:700;color:var(--navy);margin:0;}
+    .result-modal-close{background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--muted);line-height:1;padding:2px 6px;border-radius:4px;}
+    .result-modal-close:hover{background:var(--slate);}
+    .result-modal-body{overflow-y:auto;padding:20px;flex:1;}
+    .result-modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:var(--slate);border-radius:0 0 14px 14px;flex-shrink:0;}
+
+    /* CARDS */
+    .card{background:#fff;border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--shadow-sm);margin-bottom:20px;}
+    .card-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+    .card-head h3{font-family:'Merriweather',serif;font-size:.9rem;font-weight:700;color:var(--navy);}
+    .card-body{padding:20px;}
+    .meta{font-size:.75rem;color:var(--muted);}
+    .pg-hd{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+    .pg-hd h2{font-family:'Merriweather',serif;font-size:1.2rem;font-weight:700;color:var(--navy);}
+    .pg-hd p{font-size:.78rem;color:var(--muted);margin-top:3px;}
+
+    /* FORMS */
+    .fg{display:flex;flex-direction:column;gap:5px;}
+    .fg label{font-size:.75rem;font-weight:600;color:var(--navy);}
+    .fg input,.fg select{padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r-md);font-size:.85rem;color:var(--txt);background:#fafcff;transition:border .15s;}
+    .fg input:focus,.fg select:focus{outline:none;border-color:var(--navy3);box-shadow:0 0 0 3px rgba(31,84,144,.1);}
+    .fg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+
+    /* BUTTONS */
+    .btn{padding:10px 18px;border:none;border-radius:var(--r-md);font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+    .btn-primary{background:var(--navy);color:#fff;} .btn-primary:hover{background:var(--navy2);}
+    .btn-success{background:#166534;color:#fff;} .btn-success:hover{background:#14532d;}
+    .btn-gold{background:var(--gold2);color:#fff;} .btn-gold:hover{background:var(--gold);}
+    .btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--txt);} .btn-outline:hover{border-color:var(--navy);color:var(--navy);}
+    .btn-sm{padding:7px 12px;font-size:.75rem;}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px;}
+
+    /* ALERTS */
+    .alert{padding:10px 14px;border-radius:var(--r-md);font-size:.8rem;border:1px solid transparent;}
+    .alert-ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+    .alert-info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a;}
+
+    /* EMPTY STATE */
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:.85rem;}
+    .es-rule{width:48px;height:3px;background:linear-gradient(90deg,var(--navy),var(--gold2));border-radius:2px;margin:0 auto 14px;}
+
+    /* RESULT SUBTAB */
+    .res-subtab-bar{display:flex;gap:4px;margin-bottom:20px;background:var(--slate2);border-radius:var(--r-lg);padding:4px;}
+    .res-stab{flex:1;text-align:center;padding:10px;border-radius:var(--r-md);font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .15s;}
+    .res-stab.active{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm);}
+
+    /* BULK TABLE */
+    .bulk-group-section{margin-bottom:32px;}
+    .bulk-group-hd{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:12px 16px;border-radius:var(--r-lg) var(--r-lg) 0 0;display:flex;align-items:center;justify-content:space-between;font-family:'Merriweather',serif;font-size:.85rem;font-weight:700;}
+    .bulk-tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r-lg) var(--r-lg);}
+    .bulk-tbl{width:100%;border-collapse:collapse;font-size:.72rem;}
+    .bulk-tbl th{background:var(--slate2);padding:8px 6px;text-align:center;font-weight:600;color:var(--navy);border:1px solid var(--border2);white-space:nowrap;}
+    .bulk-tbl td{padding:7px 6px;text-align:center;border:1px solid var(--border);color:var(--txt2);}
+    .bulk-tbl tbody tr:nth-child(even){background:var(--slate);}
+    .bulk-pass{color:#166534;font-weight:700;} .bulk-fail{color:#b91c1c;font-weight:700;}
+    .loading-container{text-align:center;padding:40px 20px;}
+    .loading-spinner{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .loading-text{font-size:.82rem;color:var(--muted);}
+
+    /* PRINT */
+    @media print {
+      .no-print{display:none !important;}
+      body{background:#fff !important;}
+      .top-nav-bar,.site-header,.rc-sel-card,.btn-row,.pg-hd{display:none !important;}
+      .main{padding:0 !important;max-width:100% !important;margin-left:0 !important;}
+      #page-result{display:block !important;}
+      .rc-page,.ac-page{box-shadow:none !important;}
+    }
+
+    /* RESULT CARD PRINT LAYOUT */
+    .rc-page{width:210mm;min-height:297mm;background:#fff;margin:0 auto;box-shadow:var(--shadow-lg);padding:10mm;font-family:'Times New Roman','Merriweather',serif;font-size:9pt;color:#000;position:relative;}
+    .rc-college-hdr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border-bottom:2px solid #0d2b45;padding-bottom:8px;margin-bottom:8px;}
+    .rc-col-left{display:flex;flex-direction:column;align-items:center;gap:4px;}
+    .rc-stu-photo{width:70px;height:85px;object-fit:cover;border:2px solid #0d2b45;}
+    .rc-stu-photo-ph{width:70px;height:85px;border:2px dashed #aaa;display:flex;align-items:center;justify-content:center;font-size:7pt;color:#888;text-align:center;background:#f8f8f8;}
+    .rc-stu-photo-lbl{font-size:7pt;color:#555;text-align:center;}
+    .rc-col-mid{text-align:center;}
+    .rc-col-mid h1{font-size:12pt;font-weight:900;color:#0d2b45;text-transform:uppercase;letter-spacing:.5px;line-height:1.2;}
+    .rc-college-logo{width:60px;height:60px;object-fit:contain;margin:4px auto;display:block;}
+    .rc-col-mid p{font-size:8pt;color:#555;}
+    .transcript-lbl{display:inline-block;margin-top:4px;background:#0d2b45;color:#fff;padding:2px 12px;border-radius:2px;font-size:8pt;font-weight:600;letter-spacing:.5px;}
+    .rc-col-right table{border-collapse:collapse;font-size:7.5pt;}
+    .rc-col-right th,.rc-col-right td{border:1px solid #bbb;padding:2px 5px;text-align:center;}
+    .rc-col-right th{background:#e8ecf2;font-weight:700;}
+    .rc-stu-block{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:6px 0;padding:6px 8px;border:1px solid #ddd;background:#f9f9f9;font-size:8.5pt;}
+    .rc-stu-row{display:flex;gap:4px;}
+    .rc-stu-lbl{font-weight:600;min-width:110px;color:#333;}
+    .rc-exam-hdr{text-align:center;font-size:10pt;font-weight:700;color:#0d2b45;border:2px solid #0d2b45;padding:4px;margin:6px 0;text-transform:uppercase;letter-spacing:.5px;}
+    .rc-marks-tbl{width:100%;border-collapse:collapse;font-size:8pt;}
+    .rc-marks-tbl th{background:#0d2b45;color:#fff;padding:4px 3px;text-align:center;border:1px solid #bbb;font-size:7.5pt;}
+    .rc-marks-tbl th.lft{text-align:left;padding-left:6px;}
+    .rc-marks-tbl td{padding:3px 3px;border:1px solid #ccc;text-align:center;vertical-align:middle;}
+    .rc-marks-tbl td.sn{text-align:left;padding-left:5px;font-size:7.5pt;}
+    .rc-marks-tbl tbody tr:nth-child(even){background:#f5f7fa;}
+    .rc-marks-tbl tfoot td{background:#e8ecf2;font-size:8.5pt;border:1px solid #bbb;padding:4px 3px;}
+    .rc-bottom{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:8px;align-items:start;}
+    .rc-summary-box{border:1px solid #bbb;font-size:8pt;}
+    .rc-summary-box table{border-collapse:collapse;}
+    .rc-summary-box td{padding:3px 8px;border-bottom:1px solid #e8e8e8;}
+    .rc-summary-box td:first-child{font-weight:600;color:#333;min-width:130px;}
+    .rc-summary-box tr:last-child td{border-bottom:none;}
+    .rc-qr-center{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;margin-top:8px;}
+    .rc-sign-row{display:flex;justify-content:space-between;margin-top:20px;gap:10px;}
+    .rc-sign-box{flex:1;text-align:center;}
+    .rc-sign-line{border-top:1px solid #333;margin-bottom:4px;}
+    .rc-sign-lbl{font-size:8pt;color:#555;}
+    .rc-gen-note{margin-top:8px;text-align:center;font-size:7pt;color:#888;border-top:1px solid #eee;padding-top:6px;}
+
+    /* MOBILE */
+    @media(max-width:768px) {
+      .site-header{transform:translateX(-100%);}
+      .site-header.active{transform:translateX(0);}
+      .main{margin-left:0;padding:16px;}
+      .hdr-hamburger{display:block;}
+      .top-nav-logo-text p{display:none;}
+      .top-nav-name,.top-nav-role{display:none;}
+      .fg-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <div class="top-nav-bar">
+    <div class="top-nav-logo">
+      <div class="top-nav-logo-img">
+        <img src="https://www.muamc.edu.bd/wp-content/uploads/2025/01/logo-muam-scaled.jpeg" alt="Logo">
+      </div>
+      <div class="top-nav-logo-text">
+        <h1>Moinuddin Adarsha Mohila College</h1>
+        <p>Student Database System</p>
+      </div>
+    </div>
+    <div class="top-nav-admin">
+      <div class="top-nav-admin-info">
+        <div class="top-nav-avatar">A</div>
+        <div>
+          <div class="top-nav-name">Admin</div>
+          <div class="top-nav-role">System Admin</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+      
+    </div>
+  </div>
+  <!-- RESULT MODAL -->
+  <div id="result-modal" onclick="if(event.target===this)closeResultModal()">
+    <div class="result-modal-card">
+      <div class="result-modal-header">
+        <h3 id="result-modal-title">Result Card</h3>
+        <button class="result-modal-close" onclick="closeResultModal()">&#x2715;</button>
+      </div>
+      <div class="result-modal-body" id="result-modal-body"></div>
+      <div class="result-modal-footer">
+        <button class="btn btn-success" onclick="printResultFromModal()">&#x1F5A8;&#xFE0F; Print</button>
+        <button class="btn btn-primary" onclick="downloadResultPDFFromModal()">&#x1F4E5; Download PDF</button>
+        <button class="btn btn-outline" onclick="closeResultModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="main">
+    <div id="page-result">
+      <div class="pg-hd no-print">
+        <h2>Result Card</h2>
+        <p>Generate and download examination result cards</p>
+      </div>
+
+      <div class="res-subtab-bar no-print">
+        <div class="res-stab active" id="rst-single" onclick="switchResultTab('single')">Individual Result Search</div>
+        <div class="res-stab" id="rst-bulk" onclick="switchResultTab('bulk')">Group-wise All Results</div>
+      </div>
+
+      <div id="res-panel-single">
+        <div class="card rc-sel-card no-print">
+          <div class="card-head">
+            <h3>Result Search</h3><span class="meta">Search by class, group and roll number</span>
+          </div>
+          <div class="card-body">
+            <div class="fg-grid">
+              <div class="fg"><label>Class *</label>
+                <select id="rs-class" onchange="searchResult()">
+                  <option value="">-- Select Class --</option>
+                  <option value="Class-XI">Class XI</option>
+                  <option value="Class-XII">Class XII</option>
+                </select>
+              </div>
+              <div class="fg"><label>Group *</label>
+                <select id="rs-group" onchange="searchResult()">
+                  <option value="">-- Select Group --</option>
+                  <option value="Science">Science</option>
+                  <option value="Humanities">Humanities</option>
+                  <option value="Business">Business Studies</option>
+                </select>
+              </div>
+              <div class="fg"><label>Session *</label>
+                <select id="rs-session" onchange="searchResult()">
+                  <option value="">-- Select Session --</option>
+                  <option value="2022–2023">2022–2023</option>
+                  <option value="2023–2024">2023–2024</option>
+                  <option value="2024–2025">2024–2025</option>
+                  <option value="2025–2026">2025–2026</option>
+                </select>
+              </div>
+              <div class="fg"><label>Roll Number *</label>
+                <input id="rs-roll" placeholder="Enter roll number..." oninput="searchResult()">
+              </div>
+              <div class="fg"><label>Exam Type</label>
+                <select id="r-exam" onchange="searchResult()">
+                  <option value="">-- All --</option>
+                  <option>Half-Yearly</option>
+                  <option>Annual</option>
+                  <option>Selection Test</option>
+                  <option>Test</option>
+                  <option>HSC</option>
+                </select>
+              </div>
+            </div>
+            <div id="rs-match-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+        <div id="result-output"></div>
+      </div>
+
+      <div id="res-panel-bulk" style="display:none;">
+        <div class="card no-print">
+          <div class="card-head">
+            <h3>Group-wise Results for All Students</h3><span class="meta">With Excel download option</span>
+          </div>
+          <div class="card-body">
+            <div class="fg-grid">
+              <div class="fg"><label>Class</label>
+                <select id="br-class" onchange="loadBulkResult()">
+                  <option value="">-- All Classes --</option>
+                  <option value="Class-XI">Class XI</option>
+                  <option value="Class-XII">Class XII</option>
+                </select>
+              </div>
+              <div class="fg"><label>Group</label>
+                <select id="br-group" onchange="loadBulkResult()">
+                  <option value="">-- All Groups --</option>
+                  <option value="Science">Science</option>
+                  <option value="Humanities">Humanities</option>
+                  <option value="Business">Business Studies</option>
+                </select>
+              </div>
+              <div class="fg"><label>Session</label>
+                <select id="br-session" onchange="loadBulkResult()">
+                  <option value="">-- All Sessions --</option>
+                  <option value="2022–2023">2022–2023</option>
+                  <option value="2023–2024">2023–2024</option>
+                  <option value="2024–2025">2024–2025</option>
+                  <option value="2025–2026">2025–2026</option>
+                </select>
+              </div>
+              <div class="fg"><label>Exam Type</label>
+                <select id="br-exam" onchange="loadBulkResult()">
+                  <option value="">-- All --</option>
+                  <option>Half-Yearly</option>
+                  <option>Annual</option>
+                  <option>Selection Test</option>
+                  <option>Test</option>
+                  <option>HSC</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn btn-success" onclick="downloadExcel()">Download Excel</button>
+              <button class="btn btn-primary" onclick="window.print()">Print</button>
+            </div>
+          </div>
+        </div>
+        <div id="bulk-result-output">
+          <div class="card" style="margin-top:0;">
+            <div class="card-body">
+              <div class="empty-state"><div class="es-rule"></div><p>Please select both Class and Group to view results.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // API shim
+    (function(){
+      const defaultBase='http://localhost:5000';
+      window.API_BASE=window.API_BASE!==undefined?window.API_BASE:defaultBase;
+      const _orig=window.fetch;
+      window.fetch=function(){
+        let args=Array.prototype.slice.call(arguments);
+        let res=args[0],cfg=args[1];
+        if(typeof res==='string'&&res.startsWith('/api'))res=window.API_BASE+res;
+        cfg=cfg||{};cfg.credentials='include';args[0]=res;args[1]=cfg;
+        return _orig.apply(window,args);
+      };
+    })();
+
+    function $(id){return document.getElementById(id);}
+    function $$(id){const e=$(id);return e?e.value.trim():'';}
+
+    function toggleSidebar(){
+      const h=document.querySelector('.site-header'),o=$('sidebar-overlay');
+      h.classList.toggle('active');o.classList.toggle('active');
+    }
+    function closeSidebar(){
+      const h=document.querySelector('.site-header'),o=$('sidebar-overlay');
+      h.classList.remove('active');o.classList.remove('active');
+    }
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar();});
+
+    const LOGO_SRC='https://www.muamc.edu.bd/wp-content/uploads/2025/01/logo-muam-scaled.jpeg';
+    function getLogoSrc(){return LOGO_SRC;}
+
+    // ── SUBJECTS ──
+    const SUBS={
+      'Science':[
+        {cat:'Common Subjects',items:[
+          {name:'Bangla 1st Paper',code:'101',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Bangla 2nd Paper',code:'102',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'English 1st Paper',code:'107',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'English 2nd Paper',code:'108',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Information & Communication Technology (ICT)',code:'275',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+        ]},
+        {cat:'Science Group Subjects',items:[
+          {name:'Physics 1st Paper',code:'174',hasPrac:true,cqMax:50,mcqMax:25,isRequired:true},
+          {name:'Physics 2nd Paper',code:'175',hasPrac:true,cqMax:50,mcqMax:25,isRequired:true},
+          {name:'Chemistry 1st Paper',code:'176',hasPrac:true,cqMax:50,mcqMax:25,isRequired:true},
+          {name:'Chemistry 2nd Paper',code:'177',hasPrac:true,cqMax:50,mcqMax:25,isRequired:true},
+          {name:'Biology 1st Paper',code:'178',hasPrac:true,cqMax:50,mcqMax:25,optionalGroup:'scienceBio'},
+          {name:'Biology 2nd Paper',code:'179',hasPrac:true,cqMax:50,mcqMax:25,optionalGroup:'scienceBio'},
+          {name:'Higher Mathematics 1st Paper',code:'265',hasPrac:true,cqMax:50,mcqMax:25,optionalGroup:'scienceMath'},
+          {name:'Higher Mathematics 2nd Paper',code:'266',hasPrac:true,cqMax:50,mcqMax:25,optionalGroup:'scienceMath'},
+        ]}
+      ],
+      'Humanities':[
+        {cat:'Common Subjects',items:[
+          {name:'Bangla 1st Paper',code:'101',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Bangla 2nd Paper',code:'102',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'English 1st Paper',code:'107',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'English 2nd Paper',code:'108',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Information & Communication Technology (ICT)',code:'275',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+        ]},
+        {cat:'Humanities Group Subjects',items:[
+          {name:'Civics & Good Governance 1st Paper',code:'269',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Civics & Good Governance 2nd Paper',code:'270',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'History of Bangladesh & World Civilization',code:'304',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Economics 1st Paper',code:'109',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'humEcon'},
+          {name:'Economics 2nd Paper',code:'110',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'humEcon'},
+          {name:'Sociology',code:'116',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Social Work 1st Paper',code:'271',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Social Work 2nd Paper',code:'272',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Logic 1st Paper',code:'121',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'humLogic'},
+          {name:'Logic 2nd Paper',code:'122',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'humLogic'},
+          {name:'Islamic History & Culture',code:'267',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Islamic Studies / Psychology / Arts & Crafts (Optional/4th Subject)',code:'111',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+        ]}
+      ],
+      'Business':[
+        {cat:'Common Subjects',items:[
+          {name:'Bangla 1st Paper',code:'101',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Bangla 2nd Paper',code:'102',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'English 1st Paper',code:'107',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'English 2nd Paper',code:'108',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Information & Communication Technology (ICT)',code:'275',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+        ]},
+        {cat:'Business Studies Group Subjects',items:[
+          {name:'Accounting 1st Paper',code:'253',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Accounting 2nd Paper',code:'254',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Business Organization & Management 1st Paper',code:'277',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Business Organization & Management 2nd Paper',code:'278',hasPrac:false,cqMax:70,mcqMax:30,isRequired:true},
+          {name:'Finance, Banking & Insurance 1st Paper',code:'292',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'busFBI'},
+          {name:'Finance, Banking & Insurance 2nd Paper',code:'293',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'busFBI'},
+          {name:'Production Management & Marketing 1st Paper',code:'294',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'busPMM'},
+          {name:'Production Management & Marketing 2nd Paper',code:'295',hasPrac:false,cqMax:70,mcqMax:30,optionalGroup:'busPMM'},
+        ]}
+      ]
+    };
+    const OPTIONAL_SUBJECTS={
+      'Science':[{id:'scienceBio',label:'Biology (1st & 2nd Paper)',codes:['178','179']},{id:'scienceMath',label:'Higher Mathematics (1st & 2nd Paper)',codes:['265','266']}],
+      'Humanities':[{id:'humLogic',label:'Logic (1st & 2nd Paper)',codes:['121','122']},{id:'humEcon',label:'Economics (1st & 2nd Paper)',codes:['109','110']}],
+      'Business':[{id:'busFBI',label:'Finance, Banking & Insurance (1st & 2nd Paper)',codes:['292','293']},{id:'busPMM',label:'Production Management & Marketing (1st & 2nd Paper)',codes:['294','295']}]
+    };
+    function flatSubs(g){return(SUBS[g]||[]).flatMap(c=>c.items);}
+    function isOptionalForFailCount(sub,selId){if(!sub.optionalGroup)return false;return sub.optionalGroup===selId;}
+    function grade(m){
+      if(m>=80)return{l:'A+',g:5.0};if(m>=70)return{l:'A',g:4.0};if(m>=60)return{l:'A-',g:3.5};
+      if(m>=50)return{l:'B',g:3.0};if(m>=40)return{l:'C',g:2.0};if(m>=33)return{l:'D',g:1.0};
+      return{l:'F',g:0.0};
+    }
+    function clampGPA(v){const n=parseFloat(v)||0;return n>5.0?5.0:n<1.0?0.0:n;}
+    function makeQR(id,txt){
+      const el=$(id);if(!el||typeof QRCode==='undefined')return;
+      try{new QRCode(el,{text:txt,width:60,height:60,colorDark:'#0d2b45',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}catch(e){}
+    }
+    const pdfOpt=f=>({margin:[0,0,0,0],filename:f,image:{type:'jpeg',quality:.98},html2canvas:{scale:2.5,useCORS:true,letterRendering:true,logging:false,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}});
+
+    // ── DATA LAYER ──
+    const LS=(()=>{
+      let _students=[],_marks={};
+      async function _get(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json();}
+      function students(){return _students;}
+      function marks(){return _marks;}
+      async function init(){
+        try{
+          const[sRes,mRes]=await Promise.all([_get('/api/students'),_get('/api/marks')]);
+          _students=(sRes&&sRes.data)||[];_marks=(mRes&&mRes.data)||{};
+        }catch(e){console.error('API error:',e.message);_students=[];_marks={};}
+      }
+      return{students,marks,init};
+    })();
+
+    // ── RESULT TAB ──
+    function switchResultTab(tab){
+      $('rst-single').classList.toggle('active',tab==='single');
+      $('rst-bulk').classList.toggle('active',tab==='bulk');
+      $('res-panel-single').style.display=tab==='single'?'':'none';
+      $('res-panel-bulk').style.display=tab==='bulk'?'':'none';
+    }
+
+    function searchResult(){
+      const cls=$$('rs-class'),grp=$$('rs-group'),sn=$$('rs-session'),roll=($$('rs-roll')||'').trim();
+      $('result-output').innerHTML='';
+      const ml=$('rs-match-list');
+      if(!cls&&!grp&&!sn&&!roll){ml.innerHTML='';return;}
+      let ss=LS.students();
+      if(cls)ss=ss.filter(s=>s.cls===cls);
+      if(grp)ss=ss.filter(s=>s.group===grp);
+      if(sn){const n=sn.replace(/–/g,'-');ss=ss.filter(s=>(s.session||s.year||'').replace(/–/g,'-')===n);}
+      if(roll)ss=ss.filter(s=>s.roll.includes(roll)||s.name.toLowerCase().includes(roll.toLowerCase()));
+      if(!ss.length){ml.innerHTML='<div class="alert alert-info">No students found.</div>';return;}
+      const db=LS.marks(),et=$$('r-exam');
+      ml.innerHTML=ss.map(s=>{
+        const examKeys=db[s.id]?Object.keys(db[s.id]).filter(k=>k!=='selectedOptional'):[];
+        const hasMarks=examKeys.length>0;
+        return`<div class="card" style="margin-bottom:12px;">
+  <div class="card-head"><h3 style="font-size:.85rem;">${s.name}</h3><span class="meta">${s.cls} — ${s.group} Group</span></div>
+  <div class="card-body" style="padding:14px 20px;">
+    <div class="alert alert-ok" style="margin-bottom:12px;"><strong>${s.name}</strong> &nbsp;|&nbsp; Roll: ${s.roll} &nbsp;|&nbsp; Reg: ${s.reg||'—'} &nbsp;|&nbsp; Session: ${s.session||'—'} &nbsp;|&nbsp; Exams: <em>${hasMarks?examKeys.join(', '):'No exams recorded'}</em></div>
+    <div class="btn-row" style="margin-top:0;">
+      ${hasMarks?`<button class="btn btn-primary btn-sm" onclick="loadResult('${s.id}')">View Full Result</button>`:`<span style="font-size:.75rem;color:#92400e;font-weight:600;">No Marks Entered</span>`}
+    </div>
+  </div>
+</div>`;
+      }).join('');
+    }
+
+    function loadResult(sid){openResultModal(sid);}
+
+    function openResultModal(id){
+      const modal=$('result-modal'),body=$('result-modal-body');
+      const stu=LS.students().find(s=>s.id===id);if(!stu)return;
+      $('result-modal-title').innerText=stu.name+' ('+stu.roll+' — '+stu.cls+')';
+      body.innerHTML='<div class="empty-state"><div style="font-size:.85rem;color:var(--muted);">Loading result card...</div></div>';
+      modal.style.display='flex';
+      const db=LS.marks(),avail=db[id]?Object.keys(db[id]).filter(k=>k!=='selectedOptional'):[];
+      const selectedExam=$$('r-exam');
+      const tgt=selectedExam||(avail[avail.length-1])||'Annual';
+      if(!tgt||!db[id]||!db[id][tgt]){
+        body.innerHTML='<div class="card"><div class="card-body"><div class="empty-state"><div class="es-rule"></div><p>No mark entry found for this student.</p></div></div></div>';return;
+      }
+      loadResultIntoModal(id,tgt);
+    }
+
+    function closeResultModal(){$('result-modal').style.display='none';$('result-modal-body').innerHTML='';}
+
+    function loadResultIntoModal(sid,examType){
+      const body=$('result-modal-body');
+      const stu=LS.students().find(s=>s.id===sid);if(!stu)return;
+      const db=LS.marks();
+      const marks=db[sid][examType],subs=flatSubs(stu.group),cats=SUBS[stu.group]||[];
+      const peers=LS.students().filter(s=>s.cls===stu.cls&&s.group===stu.group);
+      const peerScores=peers.map(p=>{
+        const pm=db[p.id]||{},pk=Object.keys(pm);
+        const key=pk.includes(examType)?examType:(pk[pk.length-1]||null);
+        if(!key||!pm[key])return{id:p.id,gpa:0,total:0};
+        const m=pm[key],pSubs=flatSubs(p.group),pOpt=m.selectedOptional;
+        let pGPA=0,pCnt=0,pTotal=0;
+        pSubs.forEach(sub=>{
+          const mx=m[sub.code]||{};if(!mx||(mx.cq===''&&mx.mcq===''))return;
+          const cq=Math.min(+mx.cq||0,sub.cqMax),mcq=Math.min(+mx.mcq||0,sub.mcqMax);
+          const prac=sub.hasPrac?(+mx.prac||0):0;
+          const{g}=grade(cq+mcq);
+          if(isOptionalForFailCount(sub,pOpt)){if(g>2.0)pGPA+=(g-2.0);}
+          else{pGPA+=g;pCnt++;}
+          pTotal+=cq+mcq+prac;
+        });
+        return{id:p.id,gpa:pCnt>0?pGPA/pCnt:0,total:pTotal};
+      });
+      peerScores.sort((a,b)=>b.gpa-a.gpa||b.total-a.total);
+      const meritPos=peerScores.findIndex(p=>p.id===sid)+1;
+      const meritTotal=peerScores.length;
+      const optionalSelected=marks.selectedOptional;
+      let tGPA=0,cnt=0,fail=0,tMark=0,mMax=0,failSubs=[];
+      const ey=Object.values(marks)[0]?.ey||stu.year||'2024-2025';
+      const clsLabel=stu.cls==='Class-XI'?'Class-XI':'Class-XII';
+      const grpLabel=stu.group==='Science'?'Science':stu.group==='Humanities'?'Humanities':'Business Studies';
+      let tableRows='';
+      cats.forEach((cat,ci)=>{
+        if(ci>0)tableRows+='<tr><td colspan="10" style="background:#e8e8e8;font-weight:700;text-align:center;padding:3px 6px;font-size:8pt;border:1px solid #bbb;">'+cat.cat+'</td></tr>';
+        cat.items.forEach(sub=>{
+          const m=marks[sub.code]||{};
+          const cqM=sub.cqMax||70,mcqM=sub.mcqMax||30;
+          const cq=Math.min(+m.cq||0,cqM),mcq=Math.min(+m.mcq||0,mcqM),prac=sub.hasPrac?(+m.prac||0):0;
+          const theory=cq+mcq,tot=theory+prac,g=grade(tot);
+          const absent=(m.cq===''&&m.mcq==='');
+          const lg=absent?'Ab':g.l,gpa=absent?0:g.g;
+          const isSelOpt=isOptionalForFailCount(sub,optionalSelected);
+          if(!absent){
+            if(isSelOpt){if(gpa>2.0)tGPA+=(gpa-2.0);}else{tGPA+=gpa;cnt++;}
+            tMark+=tot;
+          }
+          mMax+=(sub.cqMax||70)+(sub.mcqMax||30)+(sub.hasPrac?25:0);
+          if(lg==='F'&&!isSelOpt&&!absent){fail++;failSubs.push(sub.name);}
+          const rowBg=g.l==='F'?'background:#fff8f8;':'';
+          const isOpt=sub.optionalGroup===optionalSelected;
+          tableRows+='<tr style="'+rowBg+'">'+
+            '<td class="sn">'+sub.name+(isOpt?' <span style="font-size:7pt;color:#0d2b45;font-weight:600;background:#e8f4f8;padding:1px 4px;border-radius:2px;">(Optional)</span>':'')+' <span style="font-size:7pt;color:#888;">'+sub.code+'</span></td>'+
+            '<td>100</td><td>'+(absent?'A':(cq||'0'))+'</td><td>'+(absent?'A':(mcq||'0'))+'</td>'+
+            '<td>'+(sub.hasPrac?(absent?'A':(prac||'0')):'—')+'</td>'+
+            '<td style="font-weight:600;">'+(absent?'0':tot)+'</td><td>—</td>'+
+            '<td>'+(absent?'0.00':gpa.toFixed(2))+'</td>'+
+            '<td style="font-weight:700;'+(g.l==='F'&&!isOpt?'color:#b91c1c;':'')+'">' +lg+'</td><td></td></tr>';
+        });
+      });
+      const passed=fail===0;
+      const avg=clampGPA(cnt>0?tGPA/cnt:0).toFixed(2);
+      let optSubjText='N/A';
+      if(optionalSelected){const o=OPTIONAL_SUBJECTS[stu.group]?.find(x=>x.id===optionalSelected);if(o)optSubjText=o.label;}
+      const qrTxt='MOINUDDIN ADARSHA MOHILA COLLEGE\nName: '+stu.name+'\nRoll: '+stu.roll+' | Class: '+clsLabel+'\nGPA: '+avg+' | Result: '+(passed?'Pass':'Fail');
+      const photoBlock=stu.photo?'<img src="'+stu.photo+'" class="rc-stu-photo" alt="Student Photo">':'<div class="rc-stu-photo-ph">Photo<br>Not<br>Available</div>';
+      const _ts=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+      const failSubsText=failSubs.length>0?failSubs.join(', '):'None';
+      let html='<div class="rc-page" id="rc-printable-modal">';
+      html+='<div class="rc-college-hdr"><div class="rc-col-left">'+photoBlock+'<div class="rc-stu-photo-lbl">Candidate\'s Photo</div></div>';
+      html+='<div class="rc-col-mid"><h1>MOINUDDIN ADARSHA MOHILA COLLEGE</h1><img src="'+getLogoSrc()+'" class="rc-college-logo" alt="College Logo"><p>Shamimabad, Bagbari, Sylhet.</p><span class="transcript-lbl">Academic Transcript</span></div>';
+      html+='<div class="rc-col-right"><table><tr><th>Range</th><th>LG</th><th>GPA</th></tr><tr><td>80-100</td><td>A+</td><td>5.0</td></tr><tr><td>70-79</td><td>A</td><td>4.0</td></tr><tr><td>60-69</td><td>A-</td><td>3.5</td></tr><tr><td>50-59</td><td>B</td><td>3.0</td></tr><tr><td>40-49</td><td>C</td><td>2.0</td></tr><tr><td>33-39</td><td>D</td><td>1.0</td></tr><tr><td>0-32</td><td>F</td><td>0.0</td></tr></table></div></div>';
+      html+='<div class="rc-stu-block"><div class="rc-stu-row"><div class="rc-stu-lbl">Student Name</div><div>: '+stu.name+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Father\'s Name</div><div>: '+(stu.father||'N/A')+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Mother\'s Name</div><div>: '+(stu.mother||'N/A')+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Class</div><div>: '+clsLabel+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Roll Number</div><div>: '+stu.roll+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Registration</div><div>: '+(stu.reg||'N/A')+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Group</div><div>: '+grpLabel+'</div></div><div class="rc-stu-row"><div class="rc-stu-lbl">Examination</div><div>: '+examType+' '+ey+'</div></div></div>';
+      html+='<div class="rc-exam-hdr">'+examType+' Examination '+ey+'</div>';
+      html+='<table class="rc-marks-tbl"><tr><th class="lft">Subject</th><th>Total</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>Avg.</th><th>GPA</th><th>LG</th><th></th></tr>'+tableRows;
+      html+='<tfoot><tr><td style="text-align:left;padding-left:6px;"><strong>Total GPA & Result</strong></td><td></td><td></td><td></td><td></td><td style="font-weight:600;">'+tMark+'/'+mMax+'</td><td></td><td style="font-weight:700;">'+avg+'</td><td style="font-weight:700;">'+(passed?'<span style="color:#166534;">Pass</span>':'<span style="color:#b91c1c;">Fail</span>')+'</td><td></td></tr></tfoot></table>';
+      html+='<div class="rc-bottom"><div class="rc-summary-box"><table><tr><td>Total Marks Obtained</td><td style="font-weight:700;">'+tMark+'</td></tr><tr><td>Total Marks</td><td>'+mMax+'</td></tr><tr><td>GPA</td><td style="font-weight:700;">'+avg+'</td></tr><tr><td>Result</td><td style="font-weight:700;'+(passed?'color:#166534;':'color:#b91c1c;')+'">'+(passed?'PASS':'FAIL')+'</td></tr><tr><td>Failed Subject(s)</td><td style="font-size:8pt;color:#b91c1c;">'+failSubsText+'</td></tr><tr><td>Working Days</td><td>...</td></tr><tr><td>Total Present</td><td>...</td></tr></table></div>';
+      html+='<div style="margin-top:4px;font-size:8pt;padding:4px 8px;border:1px solid #bbb;min-height:36px;"><strong>Remark:</strong></div></div>';
+      html+='<div class="rc-qr-center"><div id="rc-qr-modal" style="border:1px solid #ccc;"></div><div style="font-size:7pt;color:#666;margin-top:2px;text-align:center;">QR Code</div></div>';
+      html+='<div style="margin-top:8px;padding:6px 8px;border:1px solid #e0e0e0;background:#f9f9f9;font-size:9pt;"><strong>Optional Subject Selected:</strong> '+optSubjText+'</div>';
+      html+='<div style="margin-top:5px;padding:6px 10px;border:1px solid #bfdbfe;background:#eff6ff;font-size:9pt;font-weight:600;color:#1e3a8a;">Merit Position: '+meritPos+(meritPos===1?'st':meritPos===2?'nd':meritPos===3?'rd':'th')+' / '+meritTotal+' &nbsp;&mdash;&nbsp; '+stu.cls+' &middot; '+stu.group+' Group</div>';
+      html+='<div class="rc-sign-row"><div class="rc-sign-box"><div class="rc-sign-line"></div><div class="rc-sign-lbl">Class Teacher</div></div><div class="rc-sign-box"><div class="rc-sign-line"></div><div class="rc-sign-lbl">Guardian</div></div><div class="rc-sign-box"><div class="rc-sign-line"></div><div class="rc-sign-lbl">Principal</div></div></div>';
+      html+='<div class="rc-gen-note">Generated by Academic Management System — Moinuddin Adarsha Mohila College, Shamimabad, Bagbari, Sylhet.</div>';
+      html+='<div style="text-align:center;font-size:7pt;color:#999;margin-top:4px;border-top:1px dashed #ddd;padding-top:4px;">Date &amp; Time of Printing: '+_ts+'</div>';
+      html+='</div>';
+      body.innerHTML=html;
+      makeQR('rc-qr-modal',qrTxt);
+    }
+
+    function printResultFromModal(){
+      const el=$('result-modal-body');if(!el)return;
+      const stu=LS.students().find(s=>s.id===($('result-modal-title').innerText.match(/\(([^—]+)—/)?.[1]?.trim()));
+      const win=window.open('','_blank','width=900,height=700,scrollbars=yes');
+      if(!win){alert('Pop-up blocked.');return;}
+      win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Result Card</title>');
+      win.document.write('<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">');
+      win.document.write('<style>'+document.querySelector('style').textContent+'@media print{body{padding:0;}@page{size:A4 portrait;margin:10mm;}}</style>');
+      win.document.write('</head><body>'+el.innerHTML+'</body></html>');
+      win.document.close();setTimeout(()=>win.print(),500);
+    }
+    function downloadResultPDFFromModal(){
+      const el=$('rc-printable-modal');if(!el)return;
+      html2pdf().set(pdfOpt('Result_Card.pdf')).from(el).save();
+    }
+
+    /* BULK RESULT */
+    function loadBulkResult(){
+      const cls=$$('br-class'),grp=$$('br-group'),sn=$$('br-session'),et=$$('br-exam');
+      const out=$('bulk-result-output');
+      if(!cls||!grp){out.innerHTML='<div class="card"><div class="card-body"><div class="empty-state"><div class="es-rule"></div><p>Please select both Class and Group to view results.</p></div></div></div>';return;}
+      out.innerHTML='<div class="loading-container"><div class="loading-spinner"></div><div class="loading-text">Loading results...</div></div>';
+      setTimeout(()=>{
+        let ss=LS.students().filter(s=>s.cls===cls&&s.group===grp);
+        if(sn){const n=sn.replace(/–/g,'-');ss=ss.filter(s=>(s.session||s.year||'').replace(/–/g,'-')===n);}
+        if(!ss.length){out.innerHTML='<div class="card"><div class="card-body"><div class="empty-state"><div class="es-rule"></div><p>No students found.</p></div></div></div>';return;}
+        const db=LS.marks();
+        const subs=flatSubs(grp);
+        let html=`<div class="bulk-group-section"><div class="bulk-group-hd"><span>${grp} Group — ${cls}</span><span style="font-size:.75rem;opacity:.75;">${ss.length} Students</span></div><div class="bulk-tbl-wrap"><table class="bulk-tbl"><thead><tr><th rowspan="2">#</th><th rowspan="2">Name</th><th rowspan="2">Roll</th><th rowspan="2">Reg. No.</th>${subs.map(s=>`<th colspan="3">${s.name.split('(')[0].trim()}</th>`).join('')}<th rowspan="2">Total</th><th rowspan="2">GPA</th><th rowspan="2">Result</th></tr><tr>${subs.map(s=>`<th>CQ</th><th>MCQ</th><th>${s.hasPrac?'PR':'—'}</th>`).join('')}</tr></thead><tbody>`;
+        ss.forEach((stu,i)=>{
+          const examKeys=db[stu.id]?Object.keys(db[stu.id]):[];
+          const tgt=et||(examKeys[examKeys.length-1]);
+          const marks=(tgt&&db[stu.id]&&db[stu.id][tgt])?db[stu.id][tgt]:{};
+          let tGPA=0,cnt=0,fail=0,tMark=0;
+          const subCells=subs.map(sub=>{
+            const m=marks[sub.code]||{};
+            const cq=Math.min(+m.cq||0,sub.cqMax),mcq=Math.min(+m.mcq||0,sub.mcqMax),prac=sub.hasPrac?(+m.prac||0):0;
+            const tot=cq+mcq+prac,g=grade(cq+mcq);
+            const absent=(m.cq===undefined||m.cq==='')&&(m.mcq===undefined||m.mcq==='');
+            tGPA+=(absent?0:g.g);cnt++;
+            if(!absent&&g.l==='F')fail++;
+            tMark+=absent?0:tot;
+            const fc=g.l==='F'?'color:#b91c1c;font-weight:700;':'';
+            return`<td style="${fc}">${absent?'—':(cq||0)}</td><td style="${fc}">${absent?'—':(mcq||0)}</td><td>${sub.hasPrac?(absent?'—':(prac||0)):'—'}</td>`;
+          }).join('');
+          const avg=clampGPA(cnt>0?tGPA/cnt:0).toFixed(2),passed=fail===0;
+          html+=`<tr><td>${i+1}</td><td style="text-align:left;font-weight:600;">${stu.name}</td><td>${stu.roll}</td><td>${stu.reg||'—'}</td>${subCells}<td style="font-weight:700;">${tMark||'—'}</td><td style="font-weight:700;">${tMark?avg:'—'}</td><td class="${passed&&tMark?'bulk-pass':'bulk-fail'}">${tMark?(passed?'Pass':'Fail'):'—'}</td></tr>`;
+        });
+        html+='</tbody></table></div></div>';
+        out.innerHTML=html;
+      },600);
+    }
+
+    function downloadExcel(){
+      const cls=$$('br-class'),grp=$$('br-group'),et=$$('br-exam');
+      if(!cls||!grp){alert('Please select both Class and Group.');return;}
+      let ss=LS.students().filter(s=>s.cls===cls&&s.group===grp);
+      if(!ss.length){alert('No students found.');return;}
+      const db=LS.marks(),subs=flatSubs(grp);
+      let csvRows=[[`${grp} Group — ${cls}`]];
+      const h2=['#','Name','Roll Number','Registration'];
+      subs.forEach(s=>{const nm=s.name.split('(')[0].trim();h2.push(nm+' (CQ)',nm+' (MCQ)',nm+(s.hasPrac?' (PR)':' (—)'));});
+      h2.push('Total Marks','GPA','Result');csvRows.push(h2);
+      ss.forEach((stu,i)=>{
+        const examKeys=db[stu.id]?Object.keys(db[stu.id]).filter(k=>k!=='selectedOptional'):[];
+        const tgt=et||(examKeys[examKeys.length-1]);
+        const marks=(tgt&&db[stu.id]&&db[stu.id][tgt])?db[stu.id][tgt]:{};
+        const optSel=marks.selectedOptional;
+        let tGPA=0,cnt=0,fail=0,tMark=0;
+        const row=[i+1,stu.name,stu.roll,stu.reg||''];
+        subs.forEach(sub=>{
+          const m=marks[sub.code]||{};
+          const cq=Math.min(+m.cq||0,sub.cqMax),mcq=Math.min(+m.mcq||0,sub.mcqMax),prac=sub.hasPrac?(+m.prac||0):0;
+          const tot=cq+mcq+prac,g_=grade(cq+mcq);
+          const absent=(m.cq===undefined||m.cq==='')&&(m.mcq===undefined||m.mcq==='');
+          const isSelOpt=isOptionalForFailCount(sub,optSel);
+          tGPA+=(absent?0:g_.g);cnt++;tMark+=absent?0:tot;
+          if(!absent&&g_.l==='F'&&!isSelOpt)fail++;
+          row.push(absent?'':(cq||0),absent?'':(mcq||0),sub.hasPrac?(absent?'':(prac||0)):'');
+        });
+        const avg=clampGPA(cnt>0?tGPA/cnt:0).toFixed(2),passed=fail===0;
+        row.push(tMark||'',tMark?avg:'',tMark?(passed?'Pass':'Fail'):'');
+        csvRows.push(row);
+      });
+      csvRows.push([]);
+      const csv=csvRows.map(r=>r.map(c=>{const s=String(c).replace(/"/g,'""');return s.includes(',')||s.includes('"')||s.includes('\n')?`"${s}"`:s;}).join(',')).join('\n');
+      const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Results_${grp}_${cls}.csv`;a.click();URL.revokeObjectURL(a.href);
+    }
+
+    async function doLogout(){
+      if(!confirm('Are you sure you want to logout?'))return;
+      try{await fetch('/api/logout',{method:'POST'});}catch(e){}
+      window.location.href='/login';
+    }
+
+    (async function(){
+      try{
+        const r=await fetch('/api/auth-status');
+        const res=await r.json();
+        if(!res.authenticated){window.location.href='/login';return;}
+        await LS.init();
+      }catch(e){window.location.href='/login';}
+    })();
+  </script>
+</body>
+</html>
