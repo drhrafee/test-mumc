@@ -95,8 +95,16 @@ def require_admin(f):
 # File paths (for photo storage only)
 # ─────────────────────────────────────────────
 BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
-PHOTOS_DIR = os.path.join(BASE_DIR, 'photos')
-os.makedirs(PHOTOS_DIR, exist_ok=True)
+# Support Vercel (read-only filesystem except /tmp) and Railway (custom mount paths via PHOTOS_DIR)
+if os.environ.get('VERCEL'):
+    PHOTOS_DIR = os.environ.get('PHOTOS_DIR', os.path.join('/tmp', 'photos'))
+else:
+    PHOTOS_DIR = os.environ.get('PHOTOS_DIR', os.path.join(BASE_DIR, 'photos'))
+
+try:
+    os.makedirs(PHOTOS_DIR, exist_ok=True)
+except Exception:
+    pass
 
 
 # ─────────────────────────────────────────────
